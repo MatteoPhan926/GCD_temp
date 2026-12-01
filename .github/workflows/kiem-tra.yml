@@ -1,0 +1,25 @@
+name: Kiểm tra hồ sơ thực nghiệm
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  kiem-tra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kiểm tra tính toàn vẹn
+        run: sha256sum --quiet -c SHA256SUMS.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Cài thư viện tính toán
+        run: python -m pip install -r requirements.txt
+      - name: Đối chiếu tập chia và dự đoán
+        run: |
+          python experiments/check_results.py
+          python experiments/kiem_tra_doi_chieu.py
+      - name: Đối chiếu dữ liệu trang trình bày
+        run: |
+          python experiments/tao_trang.py
+          git diff --exit-code -- docs/assets/so-lieu.js

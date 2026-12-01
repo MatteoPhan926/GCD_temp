@@ -1,48 +1,68 @@
-# GCD – UNO – GET: báo cáo và thực nghiệm
+# Khám phá lớp mới từ dữ liệu thiếu nhãn
 
-Bản báo cáo tiếng Việt với ba phần phương pháp, hai giả thuyết nghiên cứu, mã chạy và kết quả pilot. Số công bố của paper và số pilot được phân biệt trong nội dung. Không phải bản tái lập đầy đủ GCD/UNO/GET.
+Hai thí nghiệm khảo sát ảnh hưởng của **phân phối lớp** và **trọng số văn bản CLIP** trong bài toán khám phá lớp tổng quát. Báo cáo tiếng Việt trình bày nền tảng GCD, UNO và GET, sau đó đối chiếu các giả thuyết với dự đoán trên Digits và CIFAR-10.
 
-## Biên dịch báo cáo
+[Trang đồ án](https://matteophan926.github.io/GCD_temp/) · [Báo cáo PDF](docs/bao-cao.pdf) · [Tải bản v1.0.0](https://github.com/MatteoPhan926/GCD_temp/archive/refs/tags/v1.0.0.zip) · [Hồ sơ kiểm chứng](VALIDATION.md)
 
-- Upload ZIP Overleaf, chọn `main.tex` làm main document và compiler **XeLaTeX**.
-- `format.tex` chứa cấu hình độc lập, không cần project cũ.
-- Sửa `section/memlist.tex` để thêm tên/MSSV chính thức. Bản hiện tại chỉ ghi ba role vì chưa có danh sách thành viên.
-- Logo là tùy chọn: nếu có file chính thức, đặt tại `picture/hcmut.png`.
-- Có thể ghép `section/problem.tex`, `gcd.tex`, `uno.tex`, `get.tex`, `bonus.tex` vào project cũ, nhưng phải giữ các macro/packages trong `format.tex`, file `section/rq2_results.tex`, thư mục `results/` (các bảng `.tex`) và `figures/`.
-- Không cần chạy lại Python để biên dịch; bảng và hình đã có.
+## Hai câu hỏi nghiên cứu
 
-## Chạy thí nghiệm
+| Câu hỏi | Thiết kế đối chứng | Kết quả |
+|---|---|---|
+| Ép mỗi cụm nhận cùng số ảnh có lợi khi nào? | Digits, 10 lần chia, 4 mức mất cân bằng. Mỗi lần so hai quy tắc gán trên cùng biểu diễn và cùng khởi tạo. | Hạn ngạch đều tăng 3,925 điểm phần trăm ở tỷ số 1 và giảm 14,925 điểm ở tỷ số mục tiêu 20. |
+| Trọng số văn bản tiền huấn luyện có cải thiện khám phá lớp mới? | CIFAR-10, 250 ảnh, 3 lần khởi tạo. Hai bộ mã hóa văn bản có cùng kiến trúc và ngân sách học. | Trên độ chính xác chung, tiền huấn luyện trừ ngẫu nhiên đạt −9,0 điểm ở bản gốc và −5,5 điểm khi chạy lại. Ba cặp trên một tập ảnh chưa đủ để khẳng định ưu thế. |
 
-Python 3.12 được dùng ở lần chạy này. Tạo môi trường riêng, cài `requirements.txt`; xem `environment_versions.json` để biết phiên bản đã chạy. Máy không cần GPU.
+### Những gì phần mở rộng làm rõ
+
+- **Giới hạn của hạn ngạch.** Ở tỷ số mục tiêu 20, dù biểu diễn hoàn hảo, hạn ngạch 40 ảnh mỗi cụm chỉ cho phép đúng tối đa 242 trong 400 ảnh. Trên điểm tổng hợp, gán trực tiếp đạt 93,450%, biên ước lượng từ điểm đạt 93,675% và biên đều đạt 60,625%. Đối chứng gán trực tiếp cho thấy tín hiệu lớp đã mạnh trước bước hiệu chỉnh. [Số liệu theo từng lần chia](results/rq1_prior_uoc_luong.csv)
+- **Cấu trúc lỗi trên lớp mới.** Ở lần khởi tạo 1, nhánh chỉ ảnh đạt 1% trên lớp mới. Có 98 trong 100 ảnh mới bị đưa vào các cụm ghép với lớp cũ. Chỉ số Rand hiệu chỉnh trên riêng 100 ảnh mới vẫn đạt 0,565. [Phân tích cụm](results/rq2_cau_truc_cum.csv)
+- **Độ nhạy theo khởi tạo.** Mười hai lần bổ sung của riêng nhánh chỉ ảnh đạt 71–93% trên lớp mới. Bảy trong chín lượt chạy lại của thí nghiệm ba đối chứng khớp từng dự đoán. Hai lượt sai khác đều thuộc nhánh văn bản tiền huấn luyện. [Kết quả bổ sung](results/rq2_stabilite_visuelle.csv) · [Kết quả chạy lại](results/kiem_chung/rq2_runs.csv)
+
+## Đọc hồ sơ
+
+| Thành phần | Nội dung |
+|---|---|
+| [Báo cáo](main.tex) | Nguồn XeLaTeX, phương pháp, công thức, đối chứng, giới hạn và tài liệu tham khảo. |
+| [Mã thí nghiệm](experiments/) | Phân cụm, huấn luyện, tổng hợp, phân tích bổ sung và kiểm tra tự động. |
+| [Kết quả](results/) | Chỉ số từng lượt, dự đoán, cấu hình, chỉ số mẫu, phiên bản và nguồn dữ liệu. |
+| [Kết quả kiểm chứng](results/kiem_chung/) | Dự đoán CIFAR-10 của lượt chạy độc lập, nhật ký huấn luyện và thông tin trích xuất đặc trưng. |
+| [Trang trình bày](docs/) | Biểu đồ Digits và ma trận nhầm lẫn có thể tra cứu theo đối chứng, lần khởi tạo và lần chạy. |
+| [Hồ sơ ban đầu](https://github.com/MatteoPhan926/GCD_temp/tree/864f787249bde891977866ee53a85ef285a76f75) | Toàn bộ tài liệu và kết quả tại thời điểm tiếp nhận, trước khi biên tập và kiểm chứng. |
+
+## Kiểm tra bản bàn giao
+
+Dùng Python 3.12 trên CPU. Từ thư mục gốc, tạo môi trường riêng. Các lệnh dưới đây dùng cú pháp của Linux hoặc macOS. Các bản PyTorch được khóa theo môi trường Linux x86-64 đã kiểm chứng.
+
+```bash
+sha256sum -c SHA256SUMS.txt
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python experiments/check_results.py
+python experiments/kiem_tra_doi_chieu.py
+```
+
+## Chạy lại và dựng trang
+
+Nên chạy trong một bản sao riêng vì các chương trình huấn luyện ghi kết quả vào thư mục `results/`. Có thể dùng gói đặc trưng đi kèm để bỏ qua bước trích ảnh. Lần đầu cần mạng để tải trọng số văn bản. Trình chuẩn bị kiểm tra SHA-256 của tệp trọng số ở phiên bản đã cố định.
 
 ```bash
 python experiments/rq1.py
-python experiments/prepare_clip.py
+python experiments/prepare_clip.py --text-only
 python experiments/rq2.py
+python experiments/phan_tich_bo_sung.py
+python experiments/stabilite_visuelle.py
 python experiments/summarize.py
 python experiments/check_results.py
+python experiments/kiem_tra_doi_chieu.py
+python experiments/tao_trang.py
+latexmk -xelatex main.tex
+cp main.pdf docs/bao-cao.pdf
 ```
 
-`prepare_clip.py` tải OpenAI CLIP ViT-B/32 qua OpenCLIP và CIFAR-10. Cần Internet và khoảng vài GB dung lượng tạm. Chỉ năm tên lớp cũ được dùng làm prompts. Feature cache nhỏ được kèm trong gói thực nghiệm; text weights lớn được tải qua script, không đóng gói lại. Nếu đã có `cache/cifar10_features.pt` nhưng chưa có `cache/text_state.pt`, vẫn chạy prepare để tạo text weights tương ứng.
+Để trích lại đặc trưng từ ảnh CIFAR-10, chạy `python experiments/prepare_clip.py` không kèm tùy chọn, trước khi chạy thí nghiệm thứ hai. Nếu đã tải tệp trọng số của phiên bản quy định, có thể truyền đường dẫn qua `--weights`. Trang web đọc dữ liệu tĩnh, có thể mở `docs/index.html` trực tiếp. GitHub Pages xuất bản từ thư mục `docs/` trên nhánh `main`. [Biên dịch bằng Overleaf](README_OVERLEAF.md)
 
-Các phép thử:
+## Phạm vi diễn giải
 
-- **RQ1-A:** Digits, 10 seed × 4 mức imbalance × 2 constrained clustering variants. PCA 16D, 100 labeled, 400 unlabeled, 5 old/5 new. Nhãn U chỉ dùng để thiết lập benchmark và chấm metric.
-- **RQ1-B:** scores tổng hợp cố định có class signal, Sinkhorn với uniform hoặc true (oracle) marginal. Oracle không phải phương pháp triển khai.
-- **RQ2:** CIFAR-10 250 ảnh, 3 seed tối ưu, ba control: visual-only, random frozen text transformer, pretrained frozen text transformer. Hai control dual cùng kiến trúc, optimizer budget và trainable parameters. Stage 2 dùng visual adapter trên feature frozen; không phải official GET fine-tuning.
+Nhãn thật của tập chưa gán nhãn dùng để lập tập chia, sinh bài toán chẩn đoán và chấm điểm. Chỉ đối chứng biết biên thực được cấp tần suất đúng. Phép chấm ghép cụm một lần trên toàn bộ tập chưa gán nhãn rồi giữ ánh xạ khi tính riêng lớp cũ và lớp mới. Kết quả CIFAR-10 dùng một tập chia, bộ mã hóa ảnh đóng băng và bộ điều chỉnh đặc trưng. Thực nghiệm đầy đủ trên CUB và Stanford Cars vẫn là đề cương. [Thiết kế nghiên cứu tiếp theo](experiments/full_study_protocol.yaml)
 
-Không trộn kết quả task-aware NCD của UNO với All/Old/New trong GCD. Metric dùng một Hungarian map trên toàn bộ U rồi mới cắt Old/New. Không dùng labels U để chọn checkpoint. `check_results.py` kiểm tra các bất biến này ở cấp metric, split và kết quả đã lưu; kiểm tra này không thay thế audit toàn pipeline.
-
-## Dữ liệu và provenance
-
-- `results/*protocol.json`: cấu hình được ghi trước các lượt tính kết quả.
-- `results/*runs.csv`: metric theo seed và phương pháp.
-- `results/rq1_predictions.json`, `rq2_predictions_*.npy`: prediction arrays.
-- `results/*splits.json`, `rq2_data_protocol.json`: chỉ số mẫu và split.
-- `results/*paired_ci.json`: khoảng paired-t mô tả; ba seed RQ2 không đủ cho khẳng định tổng quát.
-- `results/sources_manifest.json`: URL và SHA-256 của các nguồn paper/code đã đối chiếu.
-- `results/rq2_cache_manifest.json`: hash feature/text snapshots.
-- `results/environment_versions.json`: phiên bản thư viện.
-- `SHA256SUMS.txt`: kiểm tra toàn bộ tệp đóng gói.
-
-Các dependency và dataset tuân theo giấy phép riêng của chủ sở hữu. Không kèm lại PDF paper, code official repository hay toàn bộ ảnh/weights nguồn. Mã experiment trong gói là implementation pilot mới, sử dụng thư viện đã dẫn nguồn.
+Dữ liệu, trọng số và phông chữ có nguồn và giấy phép riêng. Các công trình GCD, UNO, GET và CLIP được dẫn trong [tài liệu tham khảo](references.tex).

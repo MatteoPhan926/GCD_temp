@@ -1,67 +1,15 @@
-\section{Bài toán, phạm vi và nguyên tắc đánh giá}
-\label{sec:problem}
-\subsection{Từ phân loại đóng đến khám phá category}
-Xét một hệ thống phân loại ảnh động vật được cung cấp nhãn cho mèo và chó. Khi dữ liệu mới chứa cả mèo, chó, hươu và ngựa, classifier hai đầu ra luôn phải chọn một lớp đã biết. Việc dự đoán rất tự tin không giải quyết được thiếu sót này: không gian đầu ra chưa có cách biểu diễn các category mới.
+\section{Bài toán và cách đo lường}
+Giả sử một kho ảnh động vật chỉ có nhãn cho mèo và chó. Khi ảnh hươu xuất hiện, mô hình có thể xếp các ảnh hươu vào cùng một cụm trước cả khi biết tên con vật. Khám phá lớp vì thế được đánh giá qua sự tương ứng giữa cụm và lớp thực. Việc đặt tên cho cụm là một bài toán tiếp theo.
 
-Category discovery yêu cầu tổ chức phần chưa biết thành nhiều nhóm thay vì chỉ gắn nhãn ``không biết''. Tuy nhiên, ``khám phá'' ở đây chủ yếu là xác định phân hoạch ảnh. Cluster 7 có thể tương ứng với hươu mà hệ thống vẫn chưa biết từ ngữ ``hươu''. Vì vậy cần tách ba nhiệm vụ: phát hiện mẫu khác lớp đã biết, phân nhóm các mẫu mới và đặt tên ngữ nghĩa cho từng nhóm. Ba paper trong báo cáo chủ yếu giải quyết nhiệm vụ thứ hai cùng với khả năng giữ nhận diện lớp cũ.
+Ký hiệu $L$ là tập có nhãn, $U$ là tập chưa gán nhãn, $C_o$ và $C_n$ lần lượt là tập lớp cũ và mới, với $C_o\cap C_n=\varnothing$. Trong bài toán khám phá lớp mới (NCD), $L$ chỉ chứa lớp cũ và $U$ chỉ chứa lớp mới. Trong khám phá lớp tổng quát (GCD), $U$ chứa cả hai nhóm. Sự khác biệt này quyết định liệu thông tin một ảnh thuộc $U$ có cho biết ảnh đó thuộc lớp mới hay không.
 
-\begin{table}[htbp]\centering\small
-\begin{tabularx}{\textwidth}{@{}lYYY@{}}\toprule
-Thiết lập & Tập có nhãn & Tập không nhãn & Đích học\\\midrule
-Supervised & Các lớp mục tiêu & Không bắt buộc & Phân loại trong tập lớp cố định\\
-Semi-supervised & Các lớp mục tiêu & Cùng tập lớp & Tận dụng thêm ảnh chưa có nhãn\\
-NCD & Chỉ lớp cũ & Chỉ lớp mới & Chuyển tri thức để phân nhóm lớp mới\\
-GCD & Chỉ lớp cũ & Cả cũ và mới & Nhận diện lớp cũ và khám phá lớp mới\\\bottomrule
-\end{tabularx}
-\caption{Khác biệt nằm ở hỗ trợ của phân phối nhãn, không chỉ ở số ảnh được gán nhãn.}
-\end{table}
-
-\subsection{Ký hiệu và ranh giới thông tin}
-Đặt $\mathcal C_o\cap\mathcal C_n=\varnothing$, $K_o=|\mathcal C_o|$, $K_n=|\mathcal C_n|$ và $K=K_o+K_n$. Dữ liệu huấn luyện gồm
-\[
-\mathcal D_L=\{(x_i,y_i):y_i\in\mathcal C_o\},\qquad
-\mathcal D_U=\{x_i:y_i\in\mathcal C_o\cup\mathcal C_n\}.
-\]
-Nhãn $y_i$ của $\mathcal D_U$ chỉ xuất hiện trong mô tả toán học và bộ đánh giá. Thuật toán không được đọc chúng để tối ưu, chọn checkpoint hoặc sửa hyperparameter. Ngoại lệ trong báo cáo là một đối chứng \emph{oracle} được đánh dấu riêng: nó dùng prior thật nhằm đo giới hạn của một cơ chế, không phải phương pháp triển khai được.
-
-\begin{table}[htbp]\centering\small
-\begin{tabularx}{\textwidth}{@{}lY@{}}\toprule
-Ký hiệu & Ý nghĩa\\\midrule
-$f_\theta$, $E_I$, $E_T$ & Backbone thị giác; image encoder và text encoder của CLIP\\
-$z_i$, $z_i^v$, $\hat z_i^t$ & Biểu diễn tổng quát, thị giác, pseudo-text\\
-$B$, $B_L$ & Mini-batch và phần có nhãn trong batch\\
-$\mu_k$, $w_k$ & Centroid clustering và prototype classifier\\
-$Q$, $p$, $q$ & Ma trận assignment; prior thật và prior áp đặt\\
-$\tau$, $\lambda$ & Temperature và hệ số phối hợp loss\\
-$\sg(\cdot)$ & Stop-gradient: giữ target cố định trong bước lan truyền ngược\\\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsection{Ba vai trò và trình tự nghiên cứu}
-UNO được công bố năm 2021, GCD năm 2022 và GET năm 2025. Báo cáo trình bày GCD trước để thiết lập ngôn ngữ chung, sau đó quay lại UNO để giải thích self-labeling, rồi phân tích GET. Thứ tự trình bày này không hàm ý UNO là hậu duệ lịch sử của GCD.
-
-Role 1 trả lời: nhãn cũ giúp khám phá lớp mới bằng cách nào khi dữ liệu không nhãn trộn cả hai? Role 2 trả lời: làm sao biến pseudo-label thành mục tiêu có thể tối ưu cùng ground truth, và constraint nào chống collapse? Role 3 trả lời: khi không biết tên lớp mới, có thể dùng text encoder để hỗ trợ visual discovery ra sao?
-
-\subsection{Đánh giá bằng một ánh xạ toàn cục}
-Với dự đoán cluster $\hat c_i$, lập ma trận đếm $M_{kc}=\sum_i\ind[\hat c_i=k,y_i=c]$. Hungarian matching giải
+\subsection{Ghép cụm với nhãn thật}
+Chỉ số của cụm phụ thuộc vào khởi tạo. Để so hai phân hoạch, ta lập ma trận $M_{kc}$ đếm số ảnh có nhãn thật $c$ được gán vào cụm $k$. Trong toàn bộ thực nghiệm của nhóm, thuật toán Hungary chọn một song ánh $\pi$ tối đa hóa tổng số ảnh đúng trên $U$:
 \[
 \pi^*=\arg\max_{\pi}\sum_k M_{k,\pi(k)},\qquad
-\operatorname{ACC}=\frac1N\sum_i\ind[y_i=\pi^*(\hat c_i)].
+A=\frac{1}{|U|}\sum_{i\in U}\ind[\pi^*(\hat c_i)=y_i].
 \]
-Sau khi tìm \emph{một} $\pi^*$ trên toàn bộ $\mathcal D_U$, mới tính All, Old và New. Đây là protocol nêu trong GCD gốc \cite{vaze2022gcd}. Không chạy hai phép matching độc lập rồi gọi chúng là phân rã của All: một cluster trộn lớp cũ và mới có thể được tính đúng ở cả hai tập con theo hai ánh xạ khác nhau.
+Giữ nguyên ánh xạ này khi tính độ chính xác của lớp cũ và lớp mới. Nếu ghép lại ở từng nhóm, một cụm trộn có thể được tính đúng cho hai lớp khác nhau. Với tỷ lệ ảnh cũ $w$, ba số đo phải thỏa $A=w A_o+(1-w)A_n$. Cả hai thí nghiệm đặt $w=1/2$. Độ chính xác trung bình theo lớp cho mỗi lớp trọng số bằng nhau, vẫn dùng ánh xạ đã tối ưu trên toàn bộ ảnh.
 
-Đặt $\alpha=N_o/N_U$. Nếu cùng dùng một ánh xạ, ta có phép kiểm tra nhất quán
-\[
-\operatorname{ACC}_{All}=\alpha\operatorname{ACC}_{Old}+(1-\alpha)\operatorname{ACC}_{New}.
-\]
-Với lớp mất cân bằng, báo cáo thêm
-\[
-\operatorname{ACC}_{macro}=\frac1K\sum_{c=1}^K
-\frac{\sum_{i:y_i=c}\ind[\pi^*(\hat c_i)=c]}{N_c}.
-\]
-Ví dụ, nếu 90\% ảnh thuộc lớp đông, dự đoán tốt lớp đó có thể che khuất thất bại trên các lớp hiếm. Macro cho mỗi lớp trọng số bằng nhau, nhưng vẫn dùng ánh xạ tối ưu theo micro-ACC; đây là lựa chọn cần công bố, không phải chi tiết vô hại.
-
-\subsection{Transductive, inductive và số lớp}
-Trong đánh giá transductive, mô hình được học từ ảnh không nhãn rồi chấm trên chính các ảnh đó. Đây không phải rò rỉ nhãn nếu ground truth luôn được giữ kín. Đánh giá inductive dùng các ảnh mới hoàn toàn; hai loại kết quả không thể thay thế cho nhau.
-
-Một số thí nghiệm GCD giả định biết $K$, dù bài toán tổng quát cho phép chưa biết số lớp. ``Giải GCD'' vì vậy không tự động có nghĩa là ``tự tìm được số lớp''. Trong các pilot dưới đây, $K$ được cố định để tránh trộn lỗi ước lượng số lớp với lỗi về prior hoặc biểu diễn.
+\subsection{Thông tin được sử dụng}
+Nhóm dùng nhãn để lập tập chia có kiểm soát và chấm điểm. Mô hình chỉ nhận nhãn lớp cũ trong $L$. Riêng phép thử tổng hợp dùng nhãn để sinh điểm số có tín hiệu biết trước và xây dựng đối chứng biết phân phối thật. Số lớp được ấn định là mười. Đánh giá trên ảnh độc lập hoặc ước lượng số lớp cần thiết kế riêng.

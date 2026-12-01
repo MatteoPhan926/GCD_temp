@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+cache/weights/
+cache/data/
+cache/text_state.pt
+/main.aux
+/main.fdb_latexmk
+/main.fls
+/main.log
+/main.out
+/main.pdf
+/main.toc
+/main.xdv
+.DS_Store

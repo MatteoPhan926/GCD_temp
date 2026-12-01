@@ -1,23 +1,6 @@
-\section{Tổng hợp và kết luận}
-\begin{table}[htbp]\centering\small
-\begin{tabularx}{\textwidth}{@{}lYYY@{}}\toprule
-Tiêu chí & GCD gốc & UNO gốc & GET\\\midrule
-Thiết lập & Unlabeled trộn old/new & Unlabeled chỉ novel & Unlabeled trộn old/new\\
-Trọng tâm & Contrastive feature và constrained clustering & Target thống nhất, shared softmax & Pseudo-text và học phối hợp hai nhánh\\
-Nguồn supervision & Nhãn lớp cũ & Nhãn cũ + pseudo-label novel & Nhãn cũ, tên lớp cũ, CLIP prior\\
-Assignment & Semi-supervised $k$-means & Soft balanced Sinkhorn để tự gán nhãn & Prototype classifier và self-distillation\\
-Số category & Biết $K$ hoặc ước lượng riêng & Biết $K_n$ & Biết/ước lượng $K$ từ bên ngoài\\
-Giới hạn nổi bật & Geometry, khởi tạo, ước lượng $K$ & Prior cân bằng và phân tách old/new ở train & Attribution prior/capacity, chi phí train\\\bottomrule
-\end{tabularx}
-\caption{So sánh phương pháp theo giả định và cơ chế, không xếp hạng số ACC khác protocol.}
-\end{table}
+\section{Kết luận và giới hạn suy luận}
+Trên Digits, tính đúng đắn của giả định về kích thước lớp làm đổi cả dấu của hiệu số giữa hai cách gán cụm. Ở mức lệch lớn, có thể tính trước một trần độ chính xác từ số chỗ mỗi cụm. Trần này gợi ý một phép kiểm tra ít tốn kém trước khi diễn giải sai số bằng chất lượng biểu diễn. Với phép gán mềm, cần xem riêng phân phối khối lượng và nhãn cứng sau bước lấy cực đại.
 
-Ba vai trò tạo thành một lập luận thống nhất. GCD chỉ ra sự cần thiết của việc nhận diện lớp cũ và khám phá lớp mới trong cùng tập ảnh. UNO cho thấy pseudo-label có thể đi vào cùng một classification objective với ground truth, nhưng chất lượng target phụ thuộc mạnh vào constraint sinh assignment. GET mở rộng đường biểu diễn bằng text encoder tiền huấn luyện và truyền quan hệ giữa modality về visual learner.
+Trên CIFAR-10, thay trọng số văn bản bằng trọng số tiền huấn luyện chưa cho thấy lợi thế ổn định. Có lượt đảo chiều hiệu số và có lượt mất gần như toàn bộ độ chính xác lớp mới dù ảnh mới vẫn hình thành một số nhóm nhất quán. Vì thế việc công bố dự đoán, ma trận nhầm lẫn và hiệu số từng cặp có ý nghĩa trực tiếp đối với cách diễn giải.
 
-Đóng góp của báo cáo không dừng ở thuật lại pipeline. Việc làm rõ ordinary clustering trong ước lượng $K$, shared softmax của UNO, entropy và CICO của GET giúp tránh các diễn giải sai thường gặp. Phần thực nghiệm bổ sung các phép thử có can thiệp rõ ràng, lưu kết quả theo seed và không trộn số công bố với số chạy tại đây.
-
-H1 nhận được hỗ trợ trong hai pilot có phạm vi kiểm soát: balanced quota hữu ích trên dữ liệu cân bằng và có thể gây bất lợi khi prior lệch. H2 chưa được pilot ủng hộ: pretrained text pathway không vượt random control về All, và variance giữa seed còn lớn. Đây là kết quả âm của pipeline rút gọn, không phải bác bỏ GET. Cả hai hướng đều cần được mở rộng bằng benchmark và training pipeline chính thức trước khi kết luận về ưu thế của một phương pháp GCD ở quy mô nghiên cứu.
-
-\begin{takeaway}
-Một báo cáo discovery thuyết phục cần chỉ rõ mô hình biết gì, học bằng tín hiệu nào, được chấm theo ánh xạ nào và kết quả thực nghiệm cho phép kết luận đến đâu.
-\end{takeaway}
+Hai giới hạn quan trọng là số bộ dữ liệu và cách chọn tập chấm. Digits có độ phân giải thấp. CIFAR-10 chỉ có một tập chia nhỏ, bộ mã hóa ảnh đóng băng và hai biến thể ảnh cố định. Những kết quả này chưa định lượng sai số trên ảnh độc lập, trên lớp hiếm ngoài mẫu hoặc trong quy trình huấn luyện đầy đủ của UNO và GET. Bước nghiên cứu tiếp theo là lặp lại trên nhiều cách chia lớp, giữ riêng tập đánh giá độc lập và phân bổ cùng ngân sách lựa chọn siêu tham số cho các đối chứng.

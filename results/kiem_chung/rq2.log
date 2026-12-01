@@ -1,0 +1,69 @@
+RESULT {"seed": 0, "method": "visual_only", "All": 88.0, "Old": 83.0, "New": 93.0, "Macro": 87.99999999999999, "s2_seconds": 1.2837021350860596, "s2_trainable": 341696, "s2_loss_first": 5.5899481773376465, "s2_loss_last": 1.0039851665496826}
+s1 random_text 0 0 12.3108 5.4
+s1 random_text 0 1 10.1867 10.5
+s1 random_text 0 2 8.6609 17.2
+s1 random_text 0 3 7.6152 23.7
+s1 random_text 0 4 6.8865 28.8
+s1 random_text 0 5 6.3349 33.8
+s1 random_text 0 6 5.9555 38.6
+s1 random_text 0 7 5.5942 43.3
+s1 random_text 0 8 5.3804 48.5
+s1 random_text 0 9 5.1146 56.7
+RESULT {"seed": 0, "method": "random_text", "All": 89.0, "Old": 90.0, "New": 88.0, "Macro": 89.0, "s2_seconds": 4.583888053894043, "s2_trainable": 604352, "s2_loss_first": 13.415711402893066, "s2_loss_last": 4.477185249328613, "s1_loss_first": 12.310805130004884, "s1_loss_last": 5.114620399475098, "s1_seconds": 60.23301100730896, "s1_trainable": 1838592, "text_frozen_params": 38132224}
+s1 pretrained_text 0 0 11.3007 10.3
+s1 pretrained_text 0 1 10.5551 18.4
+s1 pretrained_text 0 2 9.3532 26.4
+s1 pretrained_text 0 3 7.9682 33.1
+s1 pretrained_text 0 4 6.9903 38.8
+s1 pretrained_text 0 5 6.3097 43.8
+s1 pretrained_text 0 6 5.7347 49.3
+s1 pretrained_text 0 7 5.2848 54.4
+s1 pretrained_text 0 8 4.9791 59.5
+s1 pretrained_text 0 9 4.6086 64.5
+RESULT {"seed": 0, "method": "pretrained_text", "All": 72.5, "Old": 93.0, "New": 52.0, "Macro": 72.5, "s2_seconds": 2.3359947204589844, "s2_trainable": 604352, "s2_loss_first": 13.384001731872559, "s2_loss_last": 9.09908390045166, "s1_loss_first": 11.300728797912598, "s1_loss_last": 4.608647727966309, "s1_seconds": 67.14857578277588, "s1_trainable": 1838592, "text_frozen_params": 38132224}
+RESULT {"seed": 1, "method": "visual_only", "All": 47.0, "Old": 93.0, "New": 1.0, "Macro": 47.0, "s2_seconds": 1.2142035961151123, "s2_trainable": 341696, "s2_loss_first": 5.572265148162842, "s2_loss_last": 4.576190948486328}
+s1 random_text 1 0 12.2989 5.2
+s1 random_text 1 1 10.3109 10.4
+s1 random_text 1 2 8.627 15.6
+s1 random_text 1 3 7.6273 20.9
+s1 random_text 1 4 6.8727 26.5
+s1 random_text 1 5 6.2895 31.7
+s1 random_text 1 6 5.8579 36.9
+s1 random_text 1 7 5.5471 41.9
+s1 random_text 1 8 5.2532 48.2
+s1 random_text 1 9 4.9967 53.6
+RESULT {"seed": 1, "method": "random_text", "All": 56.49999999999999, "Old": 94.0, "New": 19.0, "Macro": 56.50000000000001, "s2_seconds": 2.4771127700805664, "s2_trainable": 604352, "s2_loss_first": 13.432164192199707, "s2_loss_last": 6.679926872253418, "s1_loss_first": 12.298941802978515, "s1_loss_last": 4.996708583831787, "s1_seconds": 56.150423526763916, "s1_trainable": 1838592, "text_frozen_params": 38132224}
+s1 pretrained_text 1 0 11.1518 5.3
+s1 pretrained_text 1 1 10.2272 11.2
+s1 pretrained_text 1 2 9.0658 16.7
+s1 pretrained_text 1 3 8.0161 22.4
+s1 pretrained_text 1 4 7.0168 27.9
+s1 pretrained_text 1 5 6.3716 32.7
+s1 pretrained_text 1 6 5.8448 37.8
+s1 pretrained_text 1 7 5.4228 42.9
+s1 pretrained_text 1 8 5.0519 48.1
+s1 pretrained_text 1 9 4.7025 53.5
+RESULT {"seed": 1, "method": "pretrained_text", "All": 75.0, "Old": 93.0, "New": 56.99999999999999, "Macro": 75.0, "s2_seconds": 2.301929235458374, "s2_trainable": 604352, "s2_loss_first": 13.404439926147461, "s2_loss_last": 5.262061595916748, "s1_loss_first": 11.151815605163574, "s1_loss_last": 4.702459049224854, "s1_seconds": 55.885936975479126, "s1_trainable": 1838592, "text_frozen_params": 38132224}
+RESULT {"seed": 2, "method": "visual_only", "All": 90.0, "Old": 86.0, "New": 94.0, "Macro": 90.0, "s2_seconds": 1.0083348751068115, "s2_trainable": 341696, "s2_loss_first": 5.6313581466674805, "s2_loss_last": 2.243346691131592}
+s1 random_text 2 0 12.5316 5.4
+s1 random_text 2 1 10.3985 12.0
+s1 random_text 2 2 8.8166 20.8
+s1 random_text 2 3 7.7808 32.2
+s1 random_text 2 4 7.0425 42.9
+s1 random_text 2 5 6.458 54.4
+s1 random_text 2 6 6.0173 66.0
+s1 random_text 2 7 5.642 77.1
+s1 random_text 2 8 5.3061 83.3
+s1 random_text 2 9 5.1643 89.0
+RESULT {"seed": 2, "method": "random_text", "All": 80.5, "Old": 87.0, "New": 74.0, "Macro": 80.5, "s2_seconds": 2.981045961380005, "s2_trainable": 604352, "s2_loss_first": 13.525591850280762, "s2_loss_last": 3.9560511112213135, "s1_loss_first": 12.531594276428223, "s1_loss_last": 5.164317893981933, "s1_seconds": 91.89882445335388, "s1_trainable": 1838592, "text_frozen_params": 38132224}
+s1 pretrained_text 2 0 11.1385 5.5
+s1 pretrained_text 2 1 9.8312 11.2
+s1 pretrained_text 2 2 8.3673 16.9
+s1 pretrained_text 2 3 7.3697 21.5
+s1 pretrained_text 2 4 6.5953 26.9
+s1 pretrained_text 2 5 5.9838 32.0
+s1 pretrained_text 2 6 5.4725 37.1
+s1 pretrained_text 2 7 5.0594 42.1
+s1 pretrained_text 2 8 4.6928 47.1
+s1 pretrained_text 2 9 4.4305 53.9
+RESULT {"seed": 2, "method": "pretrained_text", "All": 62.0, "Old": 93.0, "New": 31.0, "Macro": 62.0, "s2_seconds": 2.6168601512908936, "s2_trainable": 604352, "s2_loss_first": 13.592782974243164, "s2_loss_last": 5.8247761726379395, "s1_loss_first": 11.138488960266113, "s1_loss_last": 4.43045597076416, "s1_seconds": 56.58659815788269, "s1_trainable": 1838592, "text_frozen_params": 38132224}

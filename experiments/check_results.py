@@ -1,15 +1,15 @@
-"""Checks that prevent plausible but invalid GCD result reporting."""
+"""Kiểm tra dự đoán, chỉ số và các ràng buộc của thực nghiệm."""
 from pathlib import Path
 import json
 import numpy as np,pandas as pd
 from rq1 import metrics,sinkhorn
 ROOT=Path(__file__).resolve().parents[1]
-# A permutation of IDs must never change clustering accuracy.
+# Đổi tên cụm phải bảo toàn độ chính xác.
 y=np.repeat(np.arange(10),4);p=np.roll(np.arange(10),3)[y]
 a=metrics(y,p,np.arange(5));assert all(abs(v-100)<1e-10 for v in a.values())
-# A mixed cluster cannot be counted as correct under independent old/new maps.
+# Dùng một ánh xạ chung cho cả lớp cũ và lớp mới.
 y=np.array([0,0,1,1]);p=np.zeros(4,dtype=int);m=metrics(y,p,[0]);assert m['All']==50 and m['Old']+m['New']==100
-# Check both soft marginals; hard argmax need not obey the marginal.
+# Kiểm tra hai biên mềm trước bước gán cứng.
 scores=np.random.default_rng(0).normal(size=(30,3));prior=np.array([.6,.3,.1]);q=sinkhorn(scores,prior)
 assert np.max(np.abs(q.sum(1)-1))<1e-5 and np.max(abs(q.mean(0)-prior))<1e-8
 splits=json.loads((ROOT/'results/rq1_splits.json').read_text())
@@ -41,4 +41,4 @@ if path.exists():
    for k,v in met.items():assert abs(sub.loc[method,k]-v)<1e-8
  assert np.max(abs(d.All-(d.Old+d.New)/2))<1e-8
  assert np.max(abs(d.All-d.Macro))<1e-8
-print('PASS: permutation invariance, global matching, soft marginals, disjoint splits, quotas, prediction/CSV consistency, paired parameter budgets.')
+print('Đạt kiểm tra hoán vị cụm, ghép toàn cục, phân phối biên, tập chia, hạn ngạch, dự đoán và số tham số.')

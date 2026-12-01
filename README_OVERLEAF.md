@@ -1,11 +1,8 @@
-# Mở và biên dịch trên Overleaf
+# Biên dịch báo cáo trên Overleaf
 
-1. New Project → Upload Project → chọn ZIP này.
-2. Chọn main document `main.tex` và compiler **XeLaTeX**.
-3. Recompile. Font tiếng Việt đã kèm trong `fonts/`, không cần cài font riêng.
-4. Sửa `section/memlist.tex` để bổ sung tên và MSSV của ba thành viên/role.
-5. Nếu có logo trường chính thức, thêm `picture/hcmut.png`; logo không bắt buộc để biên dịch.
+1. Tải bản ZIP của đồ án và nhập vào Overleaf bằng chức năng tải dự án lên.
+2. Chọn `main.tex` làm tài liệu chính. Nếu Overleaf giữ nguyên thư mục bao ngoài của GitHub, chọn tệp bên trong thư mục đó.
+3. Chọn trình biên dịch **XeLaTeX** rồi biên dịch. Phông tiếng Việt, hình và bảng kết quả đều đi kèm.
+4. Nội dung bìa nằm trong `main.tex`, bảng giới thiệu nằm trong `section/memlist.tex`. Hồ sơ đính kèm chưa có danh sách tên và mã số sinh viên.
 
-Bản PDF đã được biên dịch và kiểm tra gồm 28 trang. Các bảng/hình kết quả đã kèm; không cần chạy Python trên Overleaf. Mã thực nghiệm và kết quả thô nằm trong gói Experiments riêng. Các section có thể sửa độc lập: `problem.tex`, `gcd.tex`, `uno.tex`, `get.tex`, `bonus.tex`, `rq2_results.tex`, `conclusion.tex`.
-
-RQ1 là pilot kiểm tra cơ chế imbalance. RQ2 dùng pretrained CLIP thật nhưng pipeline frozen-feature/adapter rút gọn; không phải tái lập đầy đủ GET. Kết quả âm và variance được giữ nguyên trong báo cáo.
+[Bản PDF đã biên dịch](docs/bao-cao.pdf) · [Hướng dẫn chạy lại thí nghiệm](README.md)

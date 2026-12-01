@@ -1,6 +1,6 @@
-"""Build a small deterministic CIFAR-10 CLIP feature cache, no novel text names."""
+"""Trích xuất đặc trưng CIFAR-10 bằng CLIP, chỉ dùng tên lớp cũ."""
 from pathlib import Path
-import json,time,hashlib
+import argparse,json,time,hashlib
 import numpy as np
 import torch
 import open_clip
@@ -10,14 +10,36 @@ ROOT=Path(__file__).resolve().parents[1]
 CACHE=ROOT/'cache';CACHE.mkdir(exist_ok=True)
 torch.set_num_threads(4)
 t=time.time()
-model,_,preprocess=open_clip.create_model_and_transforms('ViT-B-32',pretrained='openai',force_quick_gelu=True,cache_dir=str(CACHE/'weights'))
+parser = argparse.ArgumentParser(description="Chuẩn bị trọng số văn bản và đặc trưng CIFAR-10.")
+parser.add_argument("--weights", type=Path, help="Tệp trọng số OpenCLIP đã tải về.")
+parser.add_argument("--text-only", action="store_true", help="Dùng đặc trưng ảnh đã đóng gói.")
+args = parser.parse_args()
+revision = "a6f597a30f7b82c51704746581f9a4e41421e878"
+repository = "timm/vit_base_patch32_clip_224.openai"
+weights_digest = "e6d1bd7789aa45192b3bf90570a789b478bae1b74ebcce7eddd908e83a2b7c31"
+weights = args.weights or CACHE / "weights" / "open_clip_model.safetensors"
+if not weights.exists() and args.weights is None:
+    weights.parent.mkdir(parents=True, exist_ok=True)
+    url = f"https://huggingface.co/{repository}/resolve/{revision}/open_clip_model.safetensors"
+    torch.hub.download_url_to_file(url, str(weights), hash_prefix=weights_digest)
+with weights.open("rb") as f:
+    if hashlib.file_digest(f, "sha256").hexdigest() != weights_digest:
+        raise ValueError("Trọng số không khớp mã kiểm tra của nghiên cứu.")
+cfg = open_clip.get_pretrained_cfg("ViT-B-32", "openai")
+model, _, preprocess = open_clip.create_model_and_transforms(
+    "ViT-B-32", pretrained=str(weights), force_quick_gelu=True,
+    image_mean=cfg["mean"], image_std=cfg["std"],
+    image_interpolation=cfg["interpolation"], image_resize_mode=cfg["resize_mode"],
+)
 model.eval()
 print('loaded CLIP',time.time()-t,flush=True)
-# Store only text transformer components, no vision or large vocabulary matrix.
+# Lưu bộ biến đổi văn bản và hai véc-tơ đánh dấu đầu, cuối chuỗi.
 state={k:v.cpu() for k,v in model.state_dict().items() if k.startswith(('transformer.','positional_embedding','ln_final.','text_projection'))}
 state['sot']=model.token_embedding.weight[49406].detach().cpu()
 state['eot']=model.token_embedding.weight[49407].detach().cpu()
 torch.save(state,CACHE/'text_state.pt')
+if args.text_only:
+    raise SystemExit(0)
 oldnames=['airplane','automobile','bird','cat','deer']
 with torch.no_grad():anchors=model.encode_text(open_clip.tokenize(['a photo of a '+s for s in oldnames]),normalize=True).cpu()
 data=CIFAR10(root=str(CACHE/'data'),train=True,download=True);y=np.array(data.targets)
@@ -40,5 +62,5 @@ for flip in [False,True]:
  views.append(torch.cat(chunks))
 z=torch.stack(views,1)
 torch.save({'features':z,'labels':torch.tensor(y[ids]),'is_labelled':torch.arange(len(ids))<50,'old_text':anchors},CACHE/'cifar10_features.pt')
-(ROOT/'results/rq2_cache_manifest.json').write_text(json.dumps({'seconds':time.time()-t,'feature_shape':list(z.shape),'features_sha256':hashlib.sha256((CACHE/'cifar10_features.pt').read_bytes()).hexdigest(),'text_state_sha256':hashlib.sha256((CACHE/'text_state.pt').read_bytes()).hexdigest(),'open_clip':open_clip.__version__},indent=2))
+(ROOT/'results/rq2_cache_manifest.json').write_text(json.dumps({'hf_repository':repository,'hf_revision':revision,'weights_sha256':weights_digest,'force_quick_gelu':True,'seconds':time.time()-t,'feature_shape':list(z.shape),'features_sha256':hashlib.sha256((CACHE/'cifar10_features.pt').read_bytes()).hexdigest(),'text_state_sha256':hashlib.sha256((CACHE/'text_state.pt').read_bytes()).hexdigest(),'open_clip':open_clip.__version__},indent=2))
 print('DONE',time.time()-t,flush=True)

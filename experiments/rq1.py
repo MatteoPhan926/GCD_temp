@@ -1,4 +1,4 @@
-"""CPU mechanism pilot; not a reimplementation of GCD/UNO/GET training."""
+"""Thí nghiệm rút gọn trên CPU về tác động của phân phối lớp."""
 from pathlib import Path
 import json, hashlib, time, platform
 import numpy as np
@@ -58,7 +58,7 @@ def sinkhorn(scores,prior,epsilon=.1,iterations=1000,tol=1e-8):
 
 def run():
     (ROOT/'results').mkdir(exist_ok=True)
-    # Protocol is persisted before outcome computation.
+    # Ghi cấu hình trước khi tính kết quả.
     config={'dataset':'sklearn.load_digits','seeds':list(range(10)),'rho':[1,5,10,20], 'unlabelled_n':400,'labelled_per_old':20,'old_classes':5,'pca':16,'n_init':5,'max_iterations':30,'metrics':'one Hungarian map over all U, then subgroup slicing','note':'hard_uniform is exact capacitated clustering, not UNO soft Sinkhorn'}
     (ROOT/'results/rq1_protocol.json').write_text(json.dumps(config,indent=2))
     data=load_digits();x=data.data/16.;y=data.target;rows=[];splits=[];predictions=[];t=time.time()
@@ -84,7 +84,7 @@ def run():
                 predictions.append(dict(seed=seed,rho=rho,method=mode,truth=yu.tolist(),pred=best[1].tolist()))
                 met=metrics(yu,best[1],np.arange(5))
                 rows.append(dict(seed=seed,rho=rho,method=mode,iterations=best[2],**met))
-            # Fixed, noisy oracle class-aligned scores: isolated marginal intervention.
+            # Giữ điểm số có nhiễu cố định và chỉ thay phân phối biên.
             noise=np.random.default_rng(seed+901).normal(0,.3,(400,10));scores=noise+np.eye(10)[yu]
             for mode,prior in [('soft_uniform',np.ones(10)/10),('soft_oracle',counts/400)]:
                 q=sinkhorn(scores,prior)

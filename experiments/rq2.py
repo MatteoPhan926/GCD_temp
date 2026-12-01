@@ -1,7 +1,5 @@
-"""Actual CLIP text-path pilot on cached CIFAR10. NOT full GET reproduction.
-Only old class names are provided. Random and pretrained paths have identical
-architecture, frozen status, stage-1 learnable parameters and optimizer budget.
-Stage 2 adapts frozen visual features instead of fine-tuning the image backbone.
+"""Khảo sát nhánh văn bản CLIP trên đặc trưng CIFAR-10 đã trích xuất.
+Hai đối chứng văn bản dùng chung kiến trúc, ngân sách và tham chiếu lớp cũ.
 """
 from pathlib import Path
 import argparse, json,time,copy,platform

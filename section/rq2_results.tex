@@ -1,27 +1,28 @@
-\subsubsection{Kết quả RQ2 và độ biến động theo seed}
-\pilot\ Bảng sau được tính từ đủ chín lượt chạy (ba điều kiện, ba seed), không loại bỏ lượt nào.
+\clearpage\section{Thí nghiệm 2. Trọng số văn bản có giúp khám phá lớp mới?}
+\subsection{Ba đối chứng trên cùng 250 ảnh CIFAR-10}
+Nhóm lấy 50 ảnh có nhãn từ năm lớp đầu của CIFAR-10, mười ảnh mỗi lớp. Tập $U$ gồm 20 ảnh mỗi lớp cho đủ mười lớp. Cả ba lần khởi tạo dùng cùng 250 ảnh, cùng hai góc nhìn (ảnh gốc và ảnh lật ngang), cùng biểu diễn ảnh CLIP ViT-B/32 và cùng quy tắc lấy mô hình ở vòng cuối \cite{cifar,openclip}.
+
+Đối chứng thứ nhất chỉ có nhánh ảnh. Hai đối chứng còn lại thêm bộ mã hóa văn bản 12 tầng với tám đầu chú ý, bề rộng 512 và bảy véc-tơ đầu vào học từ mỗi ảnh. Một nhánh dùng trọng số ngẫu nhiên, nhánh kia dùng trọng số CLIP tiền huấn luyện. Cả hai giữ cố định 38.132.224 tham số văn bản và dùng cùng véc-tơ tham chiếu từ năm tên lớp cũ. Do đó ngay cả nhánh ngẫu nhiên cũng nhận tín hiệu ngữ nghĩa từ các lớp đã biết.
+
+Giai đoạn đầu học 1.838.592 tham số ánh xạ qua 50 bước (10 lượt qua dữ liệu, mỗi lô 50 ảnh). Giai đoạn hai dùng 100 bước trên toàn tập, 604.352 tham số cho mỗi đối chứng hai nhánh và 341.696 cho đối chứng chỉ ảnh. Cả hai giai đoạn dùng SGD, tốc độ học 0,05 và hệ số quán tính 0,9. Đánh giá dùng đầu phân loại thị giác trên ảnh gốc. Khác biệt về số tham số và mục tiêu giữa mô hình một nhánh và hai nhánh khiến so sánh chính phải là tiền huấn luyện trừ ngẫu nhiên. So với GET gốc, thiết kế này dùng bộ điều chỉnh đặc trưng ảnh cố định và ngân sách nhỏ hơn.
+
 \begin{table}[H]\centering\small
 \input{results/rq2_table}
-\caption{RQ2: ACC (\%), trung bình $\pm$ độ lệch chuẩn của ba seed tối ưu trên cùng một split. Vì tập U cân bằng, All và Macro trùng nhau.}
+\caption{Độ chính xác (\%), trung bình và độ lệch chuẩn qua ba lần khởi tạo. Tập chấm có 20 ảnh mỗi lớp nên trung bình chung trùng với trung bình theo lớp.}
 \end{table}
-
-\begin{figure}[H]\centering
-\includegraphics[width=\textwidth]{figures/rq2_clip.pdf}
-\caption{RQ2: đường màu nối các điều kiện trong cùng seed, đường đen là trung bình. Mọi điểm là kết quả pilot cuối training, không chọn checkpoint theo nhãn U.}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/rq2_clip.pdf}
+\caption{Mỗi đường màu nối ba điều kiện của cùng một lần khởi tạo.}
 \end{figure}
 
-Pretrained text đạt All 66.33\%, thấp hơn random text 75.33\% và visual-only 75.00\%. Chênh lệch paired của pretrained so với random là $-9.00$ điểm All, nhưng khoảng paired-$t$ 95\% rất rộng: $[-60.65,42.65]$ điểm. Với ba seed và một split nhỏ, đây không phải cơ sở để tuyên bố random transformer tốt hơn một cách tổng quát.
+\subsection{Hiệu số và nguồn biến động}
+Hiệu số về độ chính xác chung giữa nhánh tiền huấn luyện và nhánh ngẫu nhiên ở các lần 0, 1 và 2 lần lượt là $-16{,}5$, $+14{,}5$ và $-25{,}0$ điểm phần trăm. Trung bình là $-9{,}0$ điểm. Khoảng $t$ ghép cặp 95\% trải từ $-60{,}65$ đến $+42{,}65$ điểm. Với hai bậc tự do và một tập chia duy nhất, khoảng này chỉ mô tả độ bất định theo khởi tạo. Điểm lớp cũ của nhánh tiền huấn luyện cao hơn 4 điểm còn điểm lớp mới thấp hơn 22 điểm, tính theo trung bình ba lần. Chưa có cơ sở xác nhận lợi thế về độ chính xác chung trong thiết kế này.
 
-Old của pretrained đạt 94.33\%, cao hơn random 90.33\%, trong khi New thấp hơn: 38.33\% so với 60.33\%. Cấu hình pilot cho thấy sự đánh đổi giữa giữ lớp cũ và khám phá lớp mới, nhưng chưa xác định nguyên nhân. Đặc biệt, visual-only có New lần lượt 93, 1 và 94\% ở ba seed; một giá trị trung bình đơn lẻ che khuất sự bất ổn lớn của learner trên tập nhỏ.
+\subsection{Một lượt chỉ nhận đúng một ảnh lớp mới}
+Ở lần khởi tạo 1, nhánh chỉ ảnh dùng bảy trong mười cụm. Sau phép ghép toàn cục, 98 trong 100 ảnh mới rơi vào các cụm ghép với nhãn cũ. Một ảnh mới được nhận đúng và một ảnh rơi vào một lớp mới khác. Chỉ số Rand hiệu chỉnh (ARI), tính riêng trên 100 ảnh mới, vẫn đạt 0,565. ARI so sự đồng nhóm của các cặp ảnh và hiệu chỉnh mức trùng hợp ngẫu nhiên. Sự khác biệt giữa ARI và độ chính xác lớp mới cho thấy mô hình còn giữ một phần cấu trúc bên trong tập ảnh mới dù ranh giới cũ–mới sai lệch nghiêm trọng. Phép đo này mô tả kiểu lỗi, chưa xác định nguyên nhân huấn luyện.
 
-\subsubsection{Capacity và ngân sách được kiểm soát đến đâu?}
-Ở cả hai control dual, text pathway có 38.132.224 tham số frozen; FC của TES có 1.838.592 tham số học được. Stage 2 có 604.352 tham số học được ở cả random và pretrained; visual-only có 341.696. Stage 1 dùng cùng 50 bước cập nhật, stage 2 cùng 100 bước. Các kiểm tra tự động xác nhận equality của parameter counts giữa hai control dual.
+Để khảo sát độ lặp lại của hiện tượng, nhóm chạy riêng nhánh chỉ ảnh ở 12 giá trị khởi tạo liên tiếp từ 3 đến 14, giữ nguyên dữ liệu, số bước và mọi siêu tham số. Độ chính xác chung đạt trung bình 85,83\% (độ lệch chuẩn 3,39 điểm). Trên lớp mới, trung bình là 87,08\%, thấp nhất 71\%, cao nhất 93\%. Toàn bộ 12 dự đoán được lưu, kể cả hai lượt có độ chính xác lớp mới dưới 80\%. Đây là khảo sát bổ sung sau khi xem kết quả ban đầu. Ước lượng hiệu số ghép cặp giữa hai nhánh văn bản vẫn chỉ dùng ba lần mà cả hai cùng được chạy.
 
-Thời gian thực tế được ghi trong CSV. Cùng số bước và kiến trúc tạo đối chứng compute gần nhau, nhưng wall time vẫn có nhiễu hệ thống; báo cáo không coi thời gian bằng nhau tuyệt đối. Stage-1 loss giảm ở mọi lượt, nhưng điều đó chỉ cho thấy optimizer đang tối ưu objective, không chứng minh pseudo-text features tốt cho discovery hoặc mô hình đã hội tụ đầy đủ.
+\subsection{Chạy lại độc lập trên CPU}
+Lần kiểm chứng nạp lại đúng trọng số văn bản từ phiên bản đã cố định và dùng đặc trưng ảnh trong gói ban đầu. Bảy trong chín lượt cho dự đoán trùng khớp từng ảnh. Hai lượt còn lại đều thuộc nhánh tiền huấn luyện. Ở lần 1 có 13 dự đoán thay đổi, độ chính xác chung từ 71,0 lên 75,0\%. Ở lần 2 có 19 dự đoán thay đổi, độ chính xác chung từ 55,5 lên 62,0\%. Trung bình của nhánh tiền huấn luyện do đó chuyển từ 66,33 lên 69,83\%, còn nhánh ngẫu nhiên giữ mức 75,33\%. Chênh lệch đổi từ $-9{,}0$ thành $-5{,}5$ điểm. Các con số gốc và số chạy lại được lưu riêng. Nguyên nhân cụ thể của sai khác chưa được cô lập bằng một can thiệp riêng.
 
-\subsubsection{Kết luận về H2}
-\textbf{Pilot không cung cấp bằng chứng ủng hộ lợi thế của pretrained text pathway so với random control trong cấu hình đã chạy.} Kết quả được giữ nguyên như một quan sát âm. Nó không bác bỏ hiệu quả GET công bố, vì backbone, dữ liệu, schedule và phần được fine-tune đã thay đổi đáng kể.
-
-Có ít nhất ba khả năng chưa phân biệt được: (i) prior text không phù hợp với learner và budget nhỏ hiện tại; (ii) stage 1 hoặc stage 2 chưa được tối ưu đủ; (iii) frozen visual features và teacher lớp cũ tạo điều kiện để lợi ích tập trung vào Old. Đây là các giải thích cần kiểm chứng tiếp, không phải kết luận rút ra trực tiếp từ bảng số.
-
-Do đó, quyết định nghiên cứu là giữ H2 ở trạng thái \emph{chưa được xác nhận}, không thay đổi hyperparameter theo kết quả hiện tại để tìm một bảng thuận lợi. Giá trị của pilot nằm ở một harness có thể chạy, đối chứng cùng kiến trúc và khả năng phát hiện variance lớn trước khi đầu tư full training.
+Một phép kiểm tra độc lập khác trích xuất lại hai góc nhìn từ ảnh CIFAR-10. Chỉ số ảnh, nhãn và mặt nạ có nhãn trùng khớp. Sai lệch tuyệt đối lớn nhất theo từng tọa độ đặc trưng là $6{,}68\times10^{-6}$, và với véc-tơ văn bản của năm lớp cũ là $2{,}39\times10^{-7}$. Phép kiểm tra trích xuất này được thực hiện riêng với phép huấn luyện lại dùng đặc trưng đóng gói ở trên.

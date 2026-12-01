@@ -1,19 +1,9 @@
 \section*{Tóm tắt}
 \addcontentsline{toc}{section}{Tóm tắt}
-Phân loại ảnh trong môi trường mở đòi hỏi mô hình vừa sử dụng tri thức từ các lớp đã có nhãn, vừa tổ chức những mẫu chưa được chú thích thành các nhóm có ý nghĩa. Báo cáo phân tích ba công trình theo ba vai trò bổ sung: GCD xác định thiết lập hỗn hợp lớp cũ và lớp mới; UNO xây dựng mục tiêu phân loại thống nhất cho Novel Class Discovery; GET khai thác đường biểu diễn văn bản của CLIP khi không có tên lớp mới.
+Một hệ thống nhận dạng ảnh chỉ có nhãn cho một số lớp phải giải quyết hai việc cùng lúc. Nó cần nhận ra các lớp đã biết và phát hiện cấu trúc của những lớp chưa từng được gán nhãn. Đồ án khảo sát hai quyết định có thể làm thay đổi kết quả ấy. Có nên buộc các cụm nhận số ảnh như nhau? Khi ảnh đã có biểu diễn CLIP, trọng số tiền huấn luyện của bộ mã hóa văn bản còn mang lại lợi ích đo được hay không?
 
-Nội dung tập trung vào giả định, luồng dữ liệu, hàm mục tiêu, cơ chế tối ưu và điều kiện đánh giá. Các công thức được thống nhất ký hiệu để chỉ rõ thông tin nào được phép dùng trong huấn luyện. Đặc biệt, báo cáo phân biệt UNO gốc với các bản thích nghi cho GCD, phân biệt ước lượng số lớp với phân cụm có ràng buộc, và phân biệt tri thức tiền huấn luyện với dữ liệu văn bản mới được cung cấp ở downstream.
+Trên Digits, hạn ngạch đều làm tăng độ chính xác chung 3,925 điểm phần trăm khi các lớp cân bằng. Ở tỷ số mất cân bằng mục tiêu 20, hạn ngạch làm giảm 14,925 điểm. Trên điểm số tổng hợp, phân phối biên ước lượng từ dự đoán ban đầu khôi phục phần lớn độ chính xác bị mất do áp đặt biên đều. Đối chứng gán trực tiếp cho thấy điểm số ban đầu đã mang tín hiệu lớp mạnh.
 
-Phần mở rộng xây dựng hai kiểm chứng: độ nhạy của assignment trước mất cân bằng lớp và đóng góp của trọng số text encoder sau khi kiểm soát kiến trúc, số tham số học được và ngân sách tối ưu. Mã nguồn, cấu hình, split, metric và kết quả thô được cung cấp cùng báo cáo. Thực nghiệm được thiết kế ở mức pilot phù hợp CPU; các thay đổi so với GCD/UNO/GET chính thức được công bố rõ để giới hạn kết luận.
+Trên 250 ảnh CIFAR-10, nhánh văn bản tiền huấn luyện đạt 66,33\% độ chính xác chung, so với 75,33\% của nhánh cùng kiến trúc nhưng khởi tạo ngẫu nhiên. Khi chạy lại, nhánh tiền huấn luyện đạt 69,83\% còn nhánh ngẫu nhiên giữ nguyên kết quả. Khoảng bất định của hiệu số rất rộng. Phân tích từng cụm cho thấy nhiều lỗi xuất hiện ở ranh giới giữa lớp cũ và lớp mới. Mười hai lần khởi tạo bổ sung giúp định lượng độ biến động của nhánh thị giác trên cùng tập ảnh.
 
-\begin{takeaway}
-Thông điệp xuyên suốt: chất lượng category discovery phụ thuộc đồng thời vào biểu diễn, quy tắc gán nhãn và protocol đánh giá. Một cải thiện ACC chỉ có ý nghĩa cơ chế khi các yếu tố gây nhiễu được kiểm soát.
-\end{takeaway}
-\subsection*{Cách đọc bằng chứng trong báo cáo}
-\begin{tabularx}{\textwidth}{@{}lY@{}}\toprule
-Loại bằng chứng & Cách sử dụng\\\midrule
-Kết quả paper & Có trích dẫn, tên bảng và protocol; dùng để giải thích công trình.\\
-Kết quả pilot & Sinh từ mã trong gói nộp; có seed, cấu hình và dữ liệu thô.\\
-Phân tích lý thuyết & Nêu giả thiết, lập luận và phạm vi đúng của kết quả.\\
-Thí nghiệm tiếp theo & Chưa thực hiện; không được tính như bằng chứng thực nghiệm.\\\bottomrule
-\end{tabularx}
+Báo cáo trình bày kết quả của nhóm bên cạnh các công trình GCD, UNO và GET. Các số liệu thực nghiệm đo khả năng tổ chức tập ảnh chưa gán nhãn đã tham gia huấn luyện.
