@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102f2b">
+<title>Khám phá lớp mới · GCD, UNO và GET</title>
+<meta name="description" content="Hai thí nghiệm về khám phá lớp mới. Khảo sát hạn ngạch phân cụm trên Digits và trọng số văn bản CLIP trên CIFAR-10.">
+<link rel="stylesheet" href="style.css"><script defer src="assets/so-lieu.js"></script><script defer src="trang.js"></script>
+</head>
+<body>
+<a class="skip" href="#noi-dung">Đến nội dung</a>
+<header><div class="wrap nav"><a class="brand" href="#dau"><span class="mark" aria-hidden="true">▦</span> GCD <span>/</span> UNO <span>/</span> GET</a><nav aria-label="Mục lục"><a href="#digits">Digits</a><a href="#cifar">CIFAR-10</a><a href="#tai-lieu">Tài liệu</a></nav></div></header>
+<main id="noi-dung">
+<div class="hero" id="dau"><div class="wrap hero-grid"><div>
+<p class="kicker">Đồ án tổng hợp <span>·</span> Thị giác máy tính</p>
+<h1>Khám phá lớp mới<br><em>từ dữ liệu thiếu nhãn</em></h1>
+<p class="lead">Điều gì xảy ra khi ta buộc các cụm ảnh phải bằng nhau? Trọng số văn bản của CLIP có giúp nhận ra những lớp chưa từng được gán nhãn?</p>
+<div class="buttons"><a class="btn primary" href="bao-cao.pdf">Đọc báo cáo PDF</a><a class="btn ghost" href="https://github.com/MatteoPhan926/GCD_temp">Mã nguồn GitHub</a></div>
+</div><figure class="specimen"><div class="spec-head"><span>TIÊU BẢN DIGITS</span><span>8 × 8 px</span></div><img src="assets/chu-so.png" width="360" height="138" alt="Mười chữ số viết tay lấy từ tập chưa gán nhãn của lần chia đầu tiên"><figcaption><span><i class="swatch mint"></i> Năm lớp cũ</span><span><i class="swatch peach"></i> Năm lớp mới</span></figcaption></figure>
+</div></div>
+<div class="wrap body">
+<section id="digits"><div class="sectionhead"><p class="kicker">Thí nghiệm 1 <span>/</span> Digits</p><h2>Khi mỗi cụm chỉ có 40 chỗ</h2><p>Giữ nguyên 400 ảnh chưa gán nhãn và tỷ lệ lớp cũ – lớp mới. Thay đổi số ảnh của từng lớp, rồi so gán theo tâm gần nhất với gán đúng 40 ảnh cho mỗi cụm.</p></div>
+<div class="figurebox"><div class="figure-title"><div><h3>Phân bố ảnh theo tần suất lớp</h3><p>Số ảnh trong một nhóm năm lớp. Nhóm còn lại có cùng phân bố.</p></div><label for="rho">Tỷ số mục tiêu ρ<select id="rho"><option>1</option><option>5</option><option>10</option><option selected>20</option></select></label></div>
+<div id="bars" class="bars" aria-label="Số ảnh theo thứ hạng của lớp"></div>
+<div class="metrics" id="digit-metrics" aria-live="polite"></div>
+</div><p class="insight" id="rq1-note">Ở tỷ số mục tiêu 20, trần độ chính xác của phương án có hạn ngạch là 60,50%. Gán tự do đạt 67,42%, vượt giới hạn mà phương án có hạn ngạch có thể đạt ngay cả với đặc trưng hoàn hảo.</p>
+<details><summary>Phép thử bổ sung bằng điểm số tổng hợp</summary><p>Ở cùng mức lệch 20, gán trực tiếp theo điểm lớn nhất đạt 93,450%. Sau Sinkhorn, biên đều đạt 60,625%, biên ước lượng từ điểm đạt 93,675%, còn biên biết trước tần suất thật đạt 95,125%. Điểm tổng hợp được sinh từ nhãn và nhiễu. Phép thử cô lập tác động của phân phối biên trong điều kiện có tín hiệu lớp mạnh.</p></details></section>
+<section id="cifar"><div class="sectionhead"><p class="kicker">Thí nghiệm 2 <span>/</span> CIFAR-10</p><h2>Lớp mới đã đi vào cụm nào?</h2><p>Ba mô hình dùng cùng 50 ảnh có nhãn và 200 ảnh chưa gán nhãn. Mỗi ô bên dưới đếm số ảnh sau khi ghép cụm với lớp thật bằng một ánh xạ chung cho toàn bộ 200 ảnh.</p></div>
+<div class="figurebox"><div class="figure-title"><div><h3>Ma trận nhầm lẫn</h3><p>Hàng là lớp thật, cột là lớp được gán. Mỗi hàng có 20 ảnh.</p></div><div class="controls"><label for="version">Dữ liệu<select id="version"><option value="goc">Lần chạy gốc</option><option value="lap">Lần kiểm chứng</option></select></label><label for="method">Đối chứng<select id="method"><option value="visual_only">Chỉ ảnh</option><option value="random_text">Văn bản ngẫu nhiên</option><option value="pretrained_text">Văn bản tiền huấn luyện</option></select></label><label for="seed">Lần khởi tạo<select id="seed"><option>0</option><option selected>1</option><option>2</option></select></label></div></div>
+<div class="matrix-layout"><div class="scroll"><table id="heat" aria-label="Số ảnh theo lớp thật và lớp được gán"></table></div><div id="cifar-metrics" class="matrix-readout" aria-live="polite"></div></div>
+<p class="legend">Lớp cũ 0–4: máy bay, ô tô, chim, mèo, hươu. Lớp mới 5–9: chó, ếch, ngựa, tàu thủy, xe tải. Đường phân cách chia hai nhóm lớp.</p></div>
+<p class="insight">Qua ba lần khởi tạo ghép cặp, nhánh văn bản tiền huấn luyện thấp hơn nhánh ngẫu nhiên trung bình 9 điểm phần trăm về độ chính xác chung. Khoảng 95% từ −60,65 đến +42,65 điểm cho thấy dữ liệu còn tương thích với cả hai chiều tác động.</p>
+<p><strong>Đối chiếu khi chạy lại.</strong> Bảy trong chín lượt giữ nguyên từng dự đoán. Nhánh tiền huấn luyện thay đổi 13 ảnh ở lần 1 và 19 ảnh ở lần 2 trên cùng tập 200 ảnh. Hiệu số trung bình so với nhánh ngẫu nhiên chuyển từ −9,0 thành −5,5 điểm. Chọn “Lần kiểm chứng” để xem các ô thay đổi.</p>
+<details><summary>Điều gì xảy ra khi chạy thêm 12 lần?</summary><p>Với riêng nhánh chỉ ảnh, 12 lần khởi tạo mới (3–14) đạt trung bình 87,08% trên lớp mới, dao động từ 71% đến 93%. Các lượt bổ sung khảo sát sự ổn định trên cùng tập ảnh. Phép so sánh hai nhánh văn bản vẫn dựa trên ba lượt ghép cặp ban đầu.</p></details></section>
+<section id="tai-lieu"><div class="sectionhead"><p class="kicker">Hồ sơ thực nghiệm</p><h2>Đọc, kiểm tra và chạy lại</h2><p>Báo cáo trình bày giả thuyết, đối chứng và giới hạn suy luận. Kho dữ liệu lưu cả các lượt có độ chính xác thấp để có thể đối chiếu từng nhận định với dự đoán.</p></div>
+<div class="resources"><a href="bao-cao.pdf"><small>PDF</small><strong>Báo cáo học thuật</strong></a><a href="https://github.com/MatteoPhan926/GCD_temp/blob/main/VALIDATION.md"><small>KIỂM CHỨNG</small><strong>Nhật ký đối chiếu</strong></a><a href="https://github.com/MatteoPhan926/GCD_temp/archive/refs/heads/main.zip"><small>ZIP</small><strong>Tải toàn bộ đồ án</strong></a></div>
+</section></div></main><footer><div class="wrap"><span>GCD / UNO / GET</span><span>Đồ án tổng hợp · 2026</span></div></footer>
+<noscript><p>Để xem các biểu đồ tương tác, hãy bật JavaScript. Báo cáo PDF chứa các bảng số liệu đầy đủ.</p></noscript>
+</body></html>
