@@ -1,0 +1,39 @@
+\input{format}
+\begin{document}
+\begin{titlepage}
+\centering
+{\sffamily TRƯỜNG ĐẠI HỌC BÁCH KHOA -- ĐHQG-HCM\\[3pt]
+KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH\par}
+\vspace{1cm}
+\IfFileExists{picture/hcmut.png}{\includegraphics[width=3.6cm]{picture/hcmut.png}\par\vspace{.6cm}}{\vspace{1.5cm}}
+{\large\sffamily\bfseries ĐỒ ÁN TỔNG HỢP\par}
+\vspace{.7cm}
+{\color{ink}\rule{\textwidth}{.8pt}}\par
+\vspace{.35cm}
+{\Huge\sffamily\bfseries GCD -- UNO -- GET\par}
+\vspace{.45cm}
+{\Large Khám phá lớp mới từ dữ liệu thiếu nhãn\par}
+\vspace{.3cm}
+{\large Phân tích phương pháp và kiểm chứng thực nghiệm\par}
+\vspace{.35cm}
+{\color{ink}\rule{\textwidth}{.8pt}}\par
+\vspace{1cm}
+\input{section/memlist}
+\vfill
+{\small Báo cáo học thuật kèm mã nguồn và kết quả pilot có thể tái chạy\par}
+\vspace{.5cm}
+Thành phố Hồ Chí Minh, ngày 01 tháng 12 năm 2026
+\end{titlepage}
+\pagenumbering{roman}
+\input{section/abstract}
+\clearpage\tableofcontents
+\clearpage\pagenumbering{arabic}
+\input{section/problem}
+\clearpage\input{section/gcd}
+\clearpage\input{section/uno}
+\clearpage\input{section/get}
+\clearpage\input{section/bonus}
+\clearpage\input{section/conclusion}
+\clearpage\input{references}
+\clearpage\appendix\input{section/reproducibility}
+\end{document}

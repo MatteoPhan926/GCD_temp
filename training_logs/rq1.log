@@ -1,0 +1,28 @@
+RQ1 seed 0 seconds 1.5
+RQ1 seed 1 seconds 3.1
+RQ1 seed 2 seconds 4.6
+RQ1 seed 3 seconds 6.2
+RQ1 seed 4 seconds 7.7
+RQ1 seed 5 seconds 9.2
+RQ1 seed 6 seconds 10.6
+RQ1 seed 7 seconds 12.1
+RQ1 seed 8 seconds 13.8
+RQ1 seed 9 seconds 15.3
+                    All    New  Macro
+rho method                           
+1   free          76.50  69.30  76.50
+    hard_uniform  80.42  76.95  80.42
+    soft_oracle   94.08  93.95  94.08
+    soft_uniform  94.08  93.95  94.08
+5   free          73.42  67.15  70.58
+    hard_uniform  63.22  56.50  64.06
+    soft_oracle   94.82  94.25  94.06
+    soft_uniform  76.28  75.90  84.71
+10  free          70.58  63.20  66.85
+    hard_uniform  57.48  53.15  59.05
+    soft_oracle   95.32  95.00  93.93
+    soft_uniform  67.72  67.70  82.32
+20  free          67.42  61.30  64.28
+    hard_uniform  52.50  50.25  54.09
+    soft_oracle   95.12  94.70  91.58
+    soft_uniform  60.62  60.55  80.41

@@ -1,0 +1,38 @@
+[
+  {
+    "source_file": "gcd.pdf",
+    "url": "https://openaccess.thecvf.com/content/CVPR2022/papers/Vaze_Generalized_Category_Discovery_CVPR_2022_paper.pdf",
+    "accessed": "2026-12-01",
+    "sha256": "17bce2e76673ed8cf04a7714f90ff0f922bfe409e76d4711f3cbb7b050dbfc75"
+  },
+  {
+    "source_file": "uno.pdf",
+    "url": "https://openaccess.thecvf.com/content/ICCV2021/papers/Fini_A_Unified_Objective_for_Novel_Class_Discovery_ICCV_2021_paper.pdf",
+    "accessed": "2026-12-01",
+    "sha256": "9c3a8ecb23161d46a5d6cccad4b02245ae64e0c54cea2bf693a663427801862e"
+  },
+  {
+    "source_file": "get.pdf",
+    "url": "https://openaccess.thecvf.com/content/CVPR2025/papers/Wang_GET_Unlocking_the_Multi-modal_Potential_of_CLIP_for_Generalized_Category_CVPR_2025_paper.pdf",
+    "accessed": "2026-12-01",
+    "sha256": "8f3cd934da224e28795a8d0c002bcd30da6edae2bcb16773c38fb69ed8a1be27"
+  },
+  {
+    "source_file": "get_model.py",
+    "url": "https://raw.githubusercontent.com/enguangW/GET/main/model.py",
+    "accessed": "2026-12-01",
+    "sha256": "eb5cbd29626187bf43179bd86644aec28332daf57b61c54d52f8db716ed26cbf"
+  },
+  {
+    "source_file": "get_s1.py",
+    "url": "https://raw.githubusercontent.com/enguangW/GET/main/s1_TES.py",
+    "accessed": "2026-12-01",
+    "sha256": "20736f78a28bb4a3dc62e994859b6a1a1782a9605d853b97c4fe51d1b887bda5"
+  },
+  {
+    "source_file": "get_s2.py",
+    "url": "https://raw.githubusercontent.com/enguangW/GET/main/s2_GET.py",
+    "accessed": "2026-12-01",
+    "sha256": "d0ffd63db5c45a6b170214573a354c044e00378b0a8396fd7f3d975014300f09"
+  }
+]

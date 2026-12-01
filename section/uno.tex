@@ -1,0 +1,99 @@
+\section{Role 2: UNO -- A Unified Objective for Novel Class Discovery}
+\label{sec:uno}
+\subsection{Đúng bài toán trước khi đọc kiến trúc}
+UNO của Fini và cộng sự \cite{fini2021uno} là phương pháp NCD. Trong huấn luyện, $\mathcal D_L$ chứa $K_o$ lớp cũ và $\mathcal D_U$ chỉ chứa $K_n$ lớp mới; $K_n$ được cung cấp. Hai tập lớp không giao nhau. Do đó, việc biết mẫu đến từ tập labeled hay unlabeled đã cho thuật toán biết miền nhãn hợp lệ của mẫu.
+
+Điểm này mạnh hơn GCD: trong GCD, không thể gán mọi unlabeled sample vào novel head. Một ảnh không nhãn có thể là mèo đã biết. Muốn dùng UNO trong GCD phải thay cơ chế tạo target hoặc không gian assignment; kết quả của bản thích nghi cần được đặt tên riêng, như UNO+ trong nghiên cứu GCD.
+
+\subsection{Unified objective: thống nhất cả target lẫn cạnh tranh đầu ra}
+Encoder chung $E_\theta$ tạo feature $z_i$. Hai head $h$ và $g$ tạo logits
+\[
+a_i^o=h(z_i)\in\R^{K_o},\quad a_i^n=g(z_i)\in\R^{K_n},\quad
+p_i=\softmax([a_i^o;a_i^n]/\tau).
+\]
+Điểm quan trọng là \emph{concatenate logits trước softmax}. Nếu softmax riêng từng head rồi cộng loss, lớp cũ và lớp mới không cạnh tranh trong cùng mẫu số. UNO đặt chúng trong một không gian $K_o+K_n$ đầu ra.
+
+Target của một mẫu có nhãn và một mẫu không nhãn lần lượt là
+\[
+\tilde y_i=\begin{cases}
+[e_{y_i};\mathbf0_{K_n}], &i\in L,\\
+[\mathbf0_{K_o};q_i], &i\in U,
+\end{cases}\qquad
+\mathcal L_{CE}=-\sum_{k=1}^{K_o+K_n}\tilde y_{ik}\log p_{ik}.
+\]
+Ở đây $q_i$ có thể là một phân phối mềm trên lớp mới, không nhất thiết là one-hot. Một objective cùng dạng toán học xử lý cả supervision thật và supervision do mô hình suy ra.
+
+\subsubsection{Vì sao concatenate có ảnh hưởng tới học?}
+Đặt $b_{ik}=a_{ik}/\tau$ là logit đã chia temperature. Gradient cross-entropy có dạng
+\[
+\frac{\partial\mathcal L}{\partial b_{ik}}=p_{ik}-\tilde y_{ik}.
+\]
+Với một unlabeled sample, các thành phần target thuộc lớp cũ bằng 0. Nếu model gán xác suất lớn vào old head, gradient sẽ giảm các logits đó. Tương tự, labeled sample tạo lực đẩy khỏi novel outputs. Sự tương tác này hình thành trực tiếp nhờ shared softmax, không chỉ vì hai head dùng chung backbone.
+
+Lập luận cũng cho thấy vì sao chuyển nguyên target UNO sang GCD là sai: đặt old-target bằng 0 cho một unlabeled ảnh thực sự thuộc lớp cũ sẽ chủ động huấn luyện mô hình tránh đáp án đúng.
+
+\subsection{Swapped prediction từ nhiều view}
+Tạo hai augmentation $v_i^1,v_i^2$. Trên labeled data, cả hai nhận cùng one-hot target. Trên unlabeled data, tính pseudo-label từ novel logits của từng view, rồi hoán đổi target:
+\[
+\mathcal L_i^{swap}=\tfrac12\left[\CE(\sg(\tilde q_i^2),p_i^1)+\CE(\sg(\tilde q_i^1),p_i^2)\right],
+\quad\tilde q_i^a=[\mathbf0_{K_o};q_i^a].
+\]
+Pseudo-label được xem là target cố định trong bước cập nhật. Cách hoán đổi yêu cầu hai quan sát của cùng ảnh có category prediction tương thích. Nó giảm một kiểu tự sao chép prediction nhưng không tự ngăn collapse: nếu mọi ảnh ở mọi view đều nhận cùng cluster, tính nhất quán vẫn rất cao. Vì vậy cần thêm cấu trúc cho bài toán assignment.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,node distance=12mm,every node/.style={font=\small},b/.style={draw=ink,rounded corners,minimum width=3cm,minimum height=.85cm,align=center}]
+\node[b] (v1) {View 1 $\to E$};\node[b,below=of v1] (v2) {View 2 $\to E$};
+\node[b,right=18mm of v1] (p1) {Prediction $p^1$};\node[b,right=18mm of v2] (p2) {Prediction $p^2$};
+\node[b,right=18mm of p1] (q1) {Sinkhorn $q^1$};\node[b,right=18mm of p2] (q2) {Sinkhorn $q^2$};
+\draw[->] (v1)--(p1);\draw[->] (v2)--(p2);\draw[->] (p1)--(q1);\draw[->] (p2)--(q2);
+\draw[->,dashed] (q1.south west)--node[above,sloped]{target}(p2.north east);
+\draw[->,dashed] (q2.north west)--(p1.south east);
+\end{tikzpicture}
+\caption{Swapped prediction cho unlabeled samples. Sinkhorn chỉ tạo target trên novel outputs; loss dùng toàn bộ output space.}
+\end{figure}
+
+\subsection{Balanced optimal assignment và Sinkhorn--Knopp}
+\subsubsection{Viết rõ kích thước ma trận}
+Với $B_u$ unlabeled samples và $K_n$ novel outputs, đặt $S\in\R^{B_u\times K_n}$ là ma trận score và $Q\in\R_+^{B_u\times K_n}$ là ma trận khối lượng có tổng bằng 1. Một cách viết thống nhất là
+\begin{align}
+Q^*&=\arg\max_{Q\in\mathcal U(a,b)}\langle Q,S\rangle+\epsilon H(Q),\\
+\mathcal U(a,b)&=\{Q\geq0:Q\mathbf1_{K_n}=a,\;Q^\top\mathbf1_{B_u}=b\},\\
+a&=\tfrac1{B_u}\mathbf1_{B_u},\qquad b=\tfrac1{K_n}\mathbf1_{K_n},
+\end{align}
+trong đó $H(Q)=-\sum_{ik}Q_{ik}\log Q_{ik}$. Pseudo-label mỗi ảnh là $q_i=B_uQ^*_{i,:}$, nên tổng hàng bằng 1.
+
+Nhờ entropy regularization, nghiệm có dạng $Q=\operatorname{diag}(u)A\operatorname{diag}(v)$ với $A_{ik}=\exp(S_{ik}/\epsilon)$. Sinkhorn--Knopp luân phiên
+\[
+u\leftarrow a/(Av),\qquad v\leftarrow b/(A^\top u),
+\]
+trong đó phép chia theo từng phần tử. Trong implementation cần ổn định số, đặc biệt khi $\epsilon$ nhỏ hoặc logits lớn; log-domain updates là một lựa chọn phù hợp.
+
+\subsubsection{Không đánh đồng entropy và ràng buộc cân bằng}
+Constraint $Q^\top\mathbf1=b$ trực tiếp áp đặt khối lượng mỗi cluster. Entropy làm mềm assignment và hỗ trợ tính toán. Nói ``thêm entropy là đủ ép mọi lớp bằng nhau'' bỏ qua vai trò của marginal constraint. Ngược lại, dùng $\arg\max q_i$ để chuyển assignment mềm thành nhãn cứng có thể phá cân bằng về \emph{số lượng} nhãn cứng, dù khối lượng mềm đã cân bằng chính xác.
+
+$\epsilon$ cũng quyết định độ sắc của target. Quá nhỏ làm assignment gần bài toán tối ưu cứng và nhạy với scores; quá lớn làm target ít phân biệt ảnh. Bởi vậy, một kết quả về hard balanced clustering không thể được coi là kết quả định lượng trực tiếp của UNO với soft Sinkhorn.
+
+\subsection{Multi-head và overclustering}
+UNO bổ sung nhiều clustering heads và các overclustering heads có $mK_n$ outputs. Multi-head giảm phụ thuộc vào một khởi tạo cluster; overclustering tạo phân hoạch tinh hơn để representation có thể mô tả cấu trúc nội lớp. Các head này truyền gradient về encoder chung.
+
+Overclustering không phải tự ước lượng số category thật. Số output bổ sung được chọn như một hyperparameter và các overclustering heads bị bỏ khi đánh giá. Bản paper dùng nhiều heads và có quy tắc chọn head theo loss; dùng accuracy có nhãn của tập chưa biết để chọn head sẽ thay đổi protocol. Khi giải thích UNO, việc chỉ vẽ hai head chính là chấp nhận được ở mức trực giác, nhưng cần nêu các thành phần bổ trợ để không nhầm một sơ đồ tối giản với toàn bộ cấu hình công bố.
+
+\subsection{Huấn luyện, suy luận và hai protocol đánh giá}
+UNO sử dụng supervised pretraining trên các lớp labeled rồi joint discovery trên cả hai tập. Việc không yêu cầu một giai đoạn self-supervised pretraining riêng không có nghĩa mô hình không có giai đoạn khởi tạo có giám sát.
+
+Trong \emph{task-aware evaluation}, evaluator biết ảnh đến từ lớp cũ hay lớp mới và giới hạn tập output phù hợp. Trong \emph{task-agnostic evaluation}, prediction phải cạnh tranh trên toàn bộ lớp. Task-agnostic khó hơn, nhưng không tự biến bài toán huấn luyện thành GCD: thành phần của tập unlabeled lúc train vẫn chỉ là novel classes.
+
+\paperresult\ Bảng 3 của UNO \cite{fini2021uno} báo cáo task-aware novel clustering ACC như sau:
+\begin{table}[htbp]\centering\small
+\begin{tabular}{lrrr}\toprule
+Phương pháp & CIFAR-10 & CIFAR-100--20 & CIFAR-100--50\\\midrule
+Rank Statistics & $90.4\pm0.5$ & $73.2\pm2.1$ & $39.2\pm2.3$\\
+UNO, trung bình heads & $96.1\pm0.5$ & $84.5\pm1.0$ & $52.8\pm1.4$\\
+UNO, head được chọn & $96.1\pm0.5$ & $85.0\pm0.6$ & $52.9\pm1.4$\\\bottomrule
+\end{tabular}
+\caption{Kết quả theo protocol NCD của paper; không so trực tiếp với All/Old/New của GCD.}
+\end{table}
+
+\subsection{Liên hệ với giả thuyết mất cân bằng}
+Nếu phân phối thật là $p=(.8,.1,.1)$ nhưng assignment bị ép về $b=(1/3,1/3,1/3)$, mô hình phải cấp khối lượng cho các cluster không tương ứng tần suất thật. Điều này có thể tách lớp đông, đổi biên quyết định hoặc gán sai mẫu của lớp hiếm. Tuy nhiên, tác động thực tế còn phụ thuộc feature, độ mềm và quá trình học; không thể kết luận mọi regularizer chống collapse đều gây hại.
+

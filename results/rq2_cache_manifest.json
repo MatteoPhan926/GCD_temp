@@ -1,0 +1,15 @@
+{
+  "seconds": 29.379255771636963,
+  "feature_shape": [
+    250,
+    2,
+    512
+  ],
+  "features_sha256": "4b1f92c69c42881f9e84bbae85fec4d891fd8d733144a378a4defcb6ae260b86",
+  "text_state_sha256": "883080cf32d780ca8c08b396f6259e7cd89ba5f22b4f64d5d2597991d97caa47",
+  "open_clip": "4.2.2",
+  "hf_repository": "timm/vit_base_patch32_clip_224.openai",
+  "hf_revision": "a6f597a30f7b82c51704746581f9a4e41421e878",
+  "weights_sha256": "e6d1bd7789aa45192b3bf90570a789b478bae1b74ebcce7eddd908e83a2b7c31",
+  "force_quick_gelu": true
+}

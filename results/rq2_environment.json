@@ -1,0 +1,6 @@
+{
+  "python": "3.12.14",
+  "torch": "2.15.0+cpu",
+  "threads": 4,
+  "cuda": false
+}

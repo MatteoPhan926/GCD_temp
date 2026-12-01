@@ -1,0 +1,129 @@
+\section{Thực nghiệm mở rộng: hai giả thuyết và kiểm chứng pilot}
+\label{sec:bonus}
+\subsection{Mục tiêu và mức độ bằng chứng}
+Phần này chuyển hai câu hỏi ban đầu thành các can thiệp có thể đo lường. RQ1 kiểm tra prior cân bằng khi phân phối lớp lệch; RQ2 kiểm tra lợi ích của trọng số text encoder sau khi giữ nguyên kiến trúc và budget. Các pilot dùng CPU và các cấu hình giảm quy mô. Chúng đủ để kiểm tra đường thực thi, metric và một số dự đoán cơ chế, nhưng không thay thế tái lập benchmark của ba paper.
+
+\begin{table}[htbp]\centering\small
+\begin{tabularx}{\textwidth}{@{}lYYY@{}}\toprule
+Thử nghiệm & Dữ liệu & Can thiệp & Kết luận được phép\\\midrule
+RQ1-A & Ảnh chữ số thật, PCA & Free assignment so với quota đều cứng & Độ nhạy của constrained clustering trên pilot\\
+RQ1-B & Scores tổng hợp có ground truth & Marginal uniform so với oracle & Ảnh hưởng của prior khi giữ scores cố định\\
+RQ2 & CIFAR-10, CLIP pretrained thật & Text transformer pretrained so với ngẫu nhiên & Vai trò trọng số text pathway trong cấu hình rút gọn\\\bottomrule
+\end{tabularx}
+\caption{Ba phép thử bổ sung nhau nhưng có mức khái quát khác nhau.}
+\end{table}
+
+\subsection{RQ1: giả định cân bằng có làm discovery kém bền vững?}
+\subsubsection{Giả thuyết có thể bác bỏ}
+Đặt $\rho=n_{max}/n_{min}$ là mức mất cân bằng. Giả thuyết H1 phát biểu: khi tăng $\rho$ mà giữ tổng số ảnh, tập lớp và tỷ lệ old/new cố định, một assignment ép prior uniform sẽ chịu bất lợi lớn hơn assignment không ép uniform. Nếu prior đúng làm giảm chênh lệch trên cùng scores, đó là bằng chứng bổ sung về mismatch prior.
+
+H1 không phát biểu mọi loss entropy đều sai, mọi lớp hiếm đều bị hấp thụ, hoặc mọi phương pháp GCD đều giảm cùng một mức. GCD gốc không có quota đều; UNO có balanced soft assignment; GET có mean entropy. Chúng có liên hệ nhưng không đồng nhất.
+
+\subsubsection{Một giới hạn lý thuyết cho quota cứng}
+Giả sử dữ liệu có tỷ lệ lớp $p_c$ và mỗi cluster sau matching chứa đúng tỷ lệ $q_c$. Số mẫu đúng của lớp $c$ không thể vượt cả số mẫu lớp đó lẫn dung lượng cluster tương ứng. Với một ánh xạ cố định,
+\[
+\operatorname{ACC}\leq\sum_c\min(p_c,q_c)
+=1-\frac12\norm{p-q}_1.
+\]
+Đẳng thức thứ hai dùng $\min(a,b)=(a+b-|a-b|)/2$ và hai phân phối đều có tổng 1. Nếu matching được phép hoán vị, phải tối ưu vế phải theo hoán vị của $q$; riêng $q_c=1/K$ thì hoán vị không thay đổi giới hạn.
+
+Đây là một giới hạn do dung lượng, tồn tại ngay cả khi feature hoàn hảo. Tuy nhiên, nó chỉ áp dụng trực tiếp cho \emph{hard assignment có quota cứng}. Marginal cân bằng của ma trận mềm không bảo đảm histogram sau argmax cân bằng; không được áp giới hạn này cho mọi kết quả của Sinkhorn hoặc UNO.
+
+\subsubsection{RQ1-A: thiết kế trên ảnh chữ số}
+Dữ liệu là \texttt{sklearn.load\_digits}: 1.797 ảnh chữ số $8\times8$, 10 lớp. Mỗi seed tạo một hoán vị class IDs; năm lớp đầu là old. Chọn 20 labeled samples mỗi old class, tổng $N_L=100$. Tập unlabeled có đúng 400 ảnh, trong đó 200 old và 200 new. Trong từng nhóm năm lớp, số mẫu được phân theo luật
+\[
+n_r\propto\rho^{-r/4},\quad r=0,\ldots,4,
+\qquad \rho\in\{1,5,10,20\},
+\]
+rồi làm tròn bằng phần dư lớn nhất để giữ tổng chính xác. Vì có làm tròn, $\rho$ là tỷ lệ mục tiêu, không luôn bằng tỷ lệ quan sát. Labeled pool được giữ cố định khi đổi $\rho$ trong cùng seed; cách xếp head/tail không mặc định mọi new class đều hiếm.
+
+Feature là pixel chia 16, sau đó PCA 16 chiều fit trên $L\cup U$ không dùng nhãn. Hai thuật toán cùng khởi tạo tâm lớp cũ từ labeled means, tâm còn lại theo $k$-means++, chạy năm initialization và tối đa 30 vòng. Chọn restart có inertia nhỏ nhất, không chọn theo accuracy.
+
+\textbf{Đối chứng free:} unlabeled sample nhận centroid gần nhất. \textbf{Đối chứng hard uniform:} giải assignment toàn cục với 40 slot mỗi cluster bằng Hungarian trên ma trận chi phí sample--slot. Labeled assignment vẫn bị khóa ở cả hai. Như vậy, thay đổi chính là quota của unlabeled assignment; không thay PCA, số tâm, seed hoặc dữ liệu.
+
+\begin{table}[htbp]\centering\small
+\input{results/rq1_table}
+\caption{RQ1-A: ACC (\%), trung bình $\pm$ độ lệch chuẩn trên 10 seed. Đây là constrained clustering trên PCA, không phải GCD fine-tuned, UNO hay GET.}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/rq1_digits.pdf}
+\caption{RQ1-A: vùng mờ biểu diễn $\pm$ một độ lệch chuẩn. All và Macro đều cho thấy tương tác giữa quota và imbalance.}
+\end{figure}
+
+\subsubsection{Đọc kết quả RQ1-A}
+Ở $\rho=1$, quota cứng tăng All từ 76.50 lên 80.42. Ràng buộc cân bằng có thể hữu ích khi phù hợp phân phối và hạn chế các nghiệm cluster lệch do khởi tạo. Ở $\rho=20$, cùng constraint đưa All từ 67.42 xuống 52.50; New từ 61.30 xuống 50.25. Vì giữ tỷ lệ old/new bằng nhau, All không giảm chỉ vì tăng trọng số của nhóm new khó hơn.
+
+Chênh lệch All (hard uniform trừ free) là $+3.925$ điểm ở $\rho=1$, với khoảng tin cậy paired-$t$ 95\% $[1.38,6.47]$; ở $\rho=20$ là $-14.925$ điểm, khoảng $[-18.69,-11.16]$. Các khoảng này mô tả mười seed của pilot, không định lượng bất định trên mọi dataset.
+
+Cả free assignment cũng suy giảm khi imbalance tăng. Điều này quan trọng: quota sai không phải nguồn khó khăn duy nhất. Clustering có thể mất điểm do tâm lớp hiếm được ước lượng kém, khởi tạo bỏ sót vùng thưa hoặc feature PCA chưa phân biệt được category.
+
+Với $\rho=20$, histogram của mỗi nhóm năm lớp là $(108,51,24,12,5)$, cho giới hạn quota uniform trên toàn bộ dữ liệu là 60.50\%. Kết quả 52.50\% nằm dưới giới hạn đó; phần chênh còn lại có thể đến từ feature và tối ưu. Giới hạn này mô tả cấu hình pilot, không phải một upper bound cho UNO.
+
+\subsubsection{RQ1-B: giữ scores cố định, chỉ thay prior}
+Để tránh quy mọi giảm sút cho feature, thí nghiệm thứ hai tạo scores có category signal được kiểm soát:
+\[
+S_{ik}=\ind[y_i=k]+\eta_{ik},\qquad\eta_{ik}\sim\mathcal N(0,0.3^2).
+\]
+Với cùng histogram và cùng scores, chạy Sinkhorn entropy $\epsilon=0.1$ lần lượt với $b_k=1/10$ và $b_k=N_k/400$. Ma trận được cập nhật trong log-domain tối đa 1.000 vòng; metric chấm nhãn argmax sau assignment. Prior thứ hai là \emph{oracle}: dùng nhãn thật để biết tần suất, chỉ nhằm phân tích cơ chế.
+
+\begin{table}[htbp]\centering\small
+\input{results/rq1_soft_table}
+\caption{RQ1-B: All ACC (\%) trung bình 10 seed trên scores tổng hợp. Chênh lệch là oracle trừ uniform, đơn vị điểm phần trăm.}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.8\textwidth]{figures/rq1_soft.pdf}
+\caption{RQ1-B tách ảnh hưởng prior khỏi việc feature được học lại. Thanh sai số là độ lệch chuẩn.}
+\end{figure}
+
+Ở $\rho=1$, hai prior trùng nhau và hai kết quả cũng trùng nhau, là một kiểm tra nhất quán hữu ích. Ở $\rho=20$, oracle đạt 95.12\% còn uniform đạt 60.62\%. Đây là bằng chứng trong hệ scores tổng hợp rằng marginal mismatch có thể gây sai assignment dù category signal còn rõ. Mức giảm này không được chuyển thành dự đoán số học về benchmark ảnh thật.
+
+\subsubsection{Kết luận và giới hạn H1}
+Hai pilot ủng hộ H1 ở mức cơ chế: prior cân bằng có lợi khi đúng và có thể bất lợi khi sai. Tuy nhiên, chưa đo robustness của toàn pipeline UNO/GET trước long tail, chưa học prior từ dữ liệu không nhãn và chưa khảo sát $K$ sai. Liên hệ tới ImbaGCD và RareGCD nằm ở câu hỏi về prior và rare-category discovery, không phải tuyên bố đã tái hiện các phương pháp này \cite{imbagcd2024,raregcd2026}.
+
+Macro và per-class performance cần được giữ bên cạnh All. Trong RQ1-B, argmax có thể đổi phân phối nhãn cứng rất khác marginal mềm; một macro cao hơn không tự có nghĩa prior được ước lượng đúng. Báo cáo sai số marginal mềm riêng trong CSV để phân biệt lỗi solver và lỗi đánh giá.
+
+\subsection{RQ2: lợi ích của pretrained text pathway sau khi kiểm soát capacity}
+\subsubsection{Can thiệp và các đại lượng cần giữ cố định}
+Giả thuyết H2 phát biểu rằng trong cùng một dual-branch architecture, thay trọng số text transformer pretrained bằng trọng số ngẫu nhiên sẽ làm giảm discovery nếu prior tiền huấn luyện là thành phần hữu ích. Ba điều kiện được chạy:
+\begin{enumerate}
+\item \textbf{Visual-only}: representation thị giác và một GCD-style learner.
+\item \textbf{Random text}: thêm text transformer cùng kiến trúc CLIP nhưng khởi tạo ngẫu nhiên; frozen transformer, học FC sinh pseudo tokens.
+\item \textbf{Pretrained text}: cùng cấu trúc, dùng trọng số text transformer CLIP pretrained và cùng chế độ frozen.
+\end{enumerate}
+So pretrained với random là phép so sánh chính về trọng số pathway. So một trong hai với visual-only đo tác động của cả việc thêm branch lẫn mục tiêu học, do đó không phải một phép so sánh matched-capacity.
+
+Teacher prompts cho old classes được giữ nguyên từ CLIP pretrained trong cả hai nhánh dual. Điều này tránh đồng thời thay chất lượng target và trọng số text pathway. Đổi lại, random control vẫn tiếp cận semantic supervision từ old-class teacher; nó không phải mô hình hoàn toàn không có language knowledge.
+
+\subsubsection{Cấu hình pilot đã khóa trước khi xem kết quả}
+Dữ liệu gồm 250 ảnh CIFAR-10 training split: 50 labeled, với 10 ảnh mỗi old class; 200 unlabeled, với 20 ảnh mỗi lớp của cả 10 lớp. Old classes là IDs 0--4, new là 5--9. Selection seed là 20261201. Hai view cố định là CLIP evaluation transform và ảnh lật ngang qua cùng transform. Chỉ năm tên lớp cũ được encode thành prompts.
+
+Image features được cache từ OpenAI CLIP ViT-B/32, kích thước 512. Text pathway có 12 transformer blocks, width 512, 8 attention heads, QuickGELU, bảy pseudo tokens cùng SOT/EOT. Hai control khác trọng số text pathway nhưng giữ kiến trúc và tham số học được như nhau. Cấu hình cụ thể:
+\begin{itemize}
+\item Stage 1: 10 epochs, batch 50 ảnh (100 views), SGD learning rate 0.05, momentum 0.9; FC $512\to7\times512$, gradient clipping norm 1.
+\item Alignment logits và old-text classification logits scale 20; distillation thêm squared L2 giữa các normalized embeddings.
+\item Stage 2: 100 epochs full-batch, SGD learning rate 0.05; visual adapter $512\to512$ khởi tạo identity, text adapter cùng chiều, projection MLP $512\to128\to64$, shared cosine classifier 10 outputs.
+\item Labeled weight 0.35; self-distillation temperatures 0.07/0.1; contrastive temperature 0.2; mean-entropy weight 1; CICO weight 0.2, anchor temperature 0.4.
+\item Seeds tối ưu 0, 1, 2; dùng checkpoint cuối; đánh giá transductive trên 200 unlabeled samples với một Hungarian map toàn cục.
+\end{itemize}
+
+\subsubsection{Những thay đổi so với GET chính thức}
+Pilot dùng ViT-B/32 thay ViT-B/16, giữ visual backbone frozen và học adapter trên cached features thay vì fine-tune transformer block ảnh. Augmentations được cache cố định, budget rất nhỏ, không dùng pseudo-token dropout và không tái tạo toàn bộ training schedule của GET. Stage-1 distillation dùng CE chuẩn trên toàn bộ old prototypes với scale được khóa.
+
+Những lựa chọn này tạo phép thử thực sự với pretrained CLIP, nhưng chỉ trong pipeline \emph{lấy cảm hứng từ GET}. Kết quả không được đặt tên là ``GET trên CIFAR-10'' hoặc dùng để phủ nhận kết quả paper. Đặc biệt, khi visual feature không đổi, khả năng text branch sửa lại image representation bị giới hạn ở adapter, khác đáng kể cơ chế full fine-tuning.
+
+\input{section/rq2_results}
+
+\subsection{Threats to validity và bước thực nghiệm đầy đủ tiếp theo}
+\textbf{Độ đại diện.} Digits là dữ liệu nhỏ; CIFAR-10 pilot chỉ có 20 unlabeled ảnh mỗi lớp và không phải fine-grained benchmark. Không thể suy rộng thẳng sang CUB, Cars, Aircraft hoặc ảnh y khoa.
+
+\textbf{Thiết kế ngẫu nhiên.} RQ1 thay split và thứ tự class theo seed. RQ2 giữ một split ảnh, chỉ thay seed tối ưu. Do đó độ lệch chuẩn của RQ2 không phản ánh bất định do lựa chọn dataset split. Khoảng tin cậy với ba seed chỉ là thống kê mô tả rất yếu.
+
+\textbf{Causal attribution.} Pretrained và random transformer khác cả semantic prior lẫn conditioning, activation distribution và inductive bias do pretraining. Giữ architecture và epochs giúp kiểm soát một số biến, chưa cô lập được riêng semantics. Nhánh random có thể cần một schedule khác; nhưng tuning riêng trên test result sẽ tạo một vấn đề khác. Thiết kế đầy đủ nên cấp cùng ngân sách tìm hyperparameter trên validation độc lập.
+
+\textbf{Protocol.} Tất cả pilot cố định $K=10$; không chứng minh khả năng tự ước lượng lớp. Transductive metrics không phải inductive generalization. Chưa có power analysis và không tuyên bố ý nghĩa thống kê tổng quát.
+
+Một nghiên cứu đầy đủ tiếp theo cần tái lập SimGCD-CLIP và GET trên Cars/CUB với official split, ít nhất ba seed dữ liệu và nhiều seed tối ưu. RQ1 thay histogram ở train nhưng giữ thêm một test cân bằng độc lập, ghi riêng mức giảm trên head/mid/tail. RQ2 dùng cùng ViT-B/16 và full training schedule, thêm random-frozen transformer, random-trainable transformer, matched-budget MLP và pretrained pathway có can thiệp phá cấu trúc. Mỗi nhánh cần báo cáo total/trainable parameters, FLOPs, wall time, memory và convergence, cùng ablation CICO on/off.
+
+Nếu pretrained vẫn thắng các control sau khi cấp đủ ngân sách hội tụ, bằng chứng về ích lợi của prior sẽ mạnh hơn. Nếu control thu hẹp khoảng cách, cần định lượng phần lợi ích do kiến trúc và tối ưu. Nếu không nhánh nào hơn visual-only, trước hết phải kiểm tra pilot quá nhỏ, feature đã bão hòa hay branch chưa học ổn, thay vì chọn một câu chuyện cơ chế sau khi nhìn kết quả.

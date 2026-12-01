@@ -1,0 +1,19 @@
+\section*{Tóm tắt}
+\addcontentsline{toc}{section}{Tóm tắt}
+Phân loại ảnh trong môi trường mở đòi hỏi mô hình vừa sử dụng tri thức từ các lớp đã có nhãn, vừa tổ chức những mẫu chưa được chú thích thành các nhóm có ý nghĩa. Báo cáo phân tích ba công trình theo ba vai trò bổ sung: GCD xác định thiết lập hỗn hợp lớp cũ và lớp mới; UNO xây dựng mục tiêu phân loại thống nhất cho Novel Class Discovery; GET khai thác đường biểu diễn văn bản của CLIP khi không có tên lớp mới.
+
+Nội dung tập trung vào giả định, luồng dữ liệu, hàm mục tiêu, cơ chế tối ưu và điều kiện đánh giá. Các công thức được thống nhất ký hiệu để chỉ rõ thông tin nào được phép dùng trong huấn luyện. Đặc biệt, báo cáo phân biệt UNO gốc với các bản thích nghi cho GCD, phân biệt ước lượng số lớp với phân cụm có ràng buộc, và phân biệt tri thức tiền huấn luyện với dữ liệu văn bản mới được cung cấp ở downstream.
+
+Phần mở rộng xây dựng hai kiểm chứng: độ nhạy của assignment trước mất cân bằng lớp và đóng góp của trọng số text encoder sau khi kiểm soát kiến trúc, số tham số học được và ngân sách tối ưu. Mã nguồn, cấu hình, split, metric và kết quả thô được cung cấp cùng báo cáo. Thực nghiệm được thiết kế ở mức pilot phù hợp CPU; các thay đổi so với GCD/UNO/GET chính thức được công bố rõ để giới hạn kết luận.
+
+\begin{takeaway}
+Thông điệp xuyên suốt: chất lượng category discovery phụ thuộc đồng thời vào biểu diễn, quy tắc gán nhãn và protocol đánh giá. Một cải thiện ACC chỉ có ý nghĩa cơ chế khi các yếu tố gây nhiễu được kiểm soát.
+\end{takeaway}
+\subsection*{Cách đọc bằng chứng trong báo cáo}
+\begin{tabularx}{\textwidth}{@{}lY@{}}\toprule
+Loại bằng chứng & Cách sử dụng\\\midrule
+Kết quả paper & Có trích dẫn, tên bảng và protocol; dùng để giải thích công trình.\\
+Kết quả pilot & Sinh từ mã trong gói nộp; có seed, cấu hình và dữ liệu thô.\\
+Phân tích lý thuyết & Nêu giả thiết, lập luận và phạm vi đúng của kết quả.\\
+Thí nghiệm tiếp theo & Chưa thực hiện; không được tính như bằng chứng thực nghiệm.\\\bottomrule
+\end{tabularx}

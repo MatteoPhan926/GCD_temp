@@ -1,0 +1,27 @@
+\subsubsection{Kết quả RQ2 và độ biến động theo seed}
+\pilot\ Bảng sau được tính từ đủ chín lượt chạy (ba điều kiện, ba seed), không loại bỏ lượt nào.
+\begin{table}[H]\centering\small
+\input{results/rq2_table}
+\caption{RQ2: ACC (\%), trung bình $\pm$ độ lệch chuẩn của ba seed tối ưu trên cùng một split. Vì tập U cân bằng, All và Macro trùng nhau.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/rq2_clip.pdf}
+\caption{RQ2: đường màu nối các điều kiện trong cùng seed, đường đen là trung bình. Mọi điểm là kết quả pilot cuối training, không chọn checkpoint theo nhãn U.}
+\end{figure}
+
+Pretrained text đạt All 66.33\%, thấp hơn random text 75.33\% và visual-only 75.00\%. Chênh lệch paired của pretrained so với random là $-9.00$ điểm All, nhưng khoảng paired-$t$ 95\% rất rộng: $[-60.65,42.65]$ điểm. Với ba seed và một split nhỏ, đây không phải cơ sở để tuyên bố random transformer tốt hơn một cách tổng quát.
+
+Old của pretrained đạt 94.33\%, cao hơn random 90.33\%, trong khi New thấp hơn: 38.33\% so với 60.33\%. Cấu hình pilot cho thấy sự đánh đổi giữa giữ lớp cũ và khám phá lớp mới, nhưng chưa xác định nguyên nhân. Đặc biệt, visual-only có New lần lượt 93, 1 và 94\% ở ba seed; một giá trị trung bình đơn lẻ che khuất sự bất ổn lớn của learner trên tập nhỏ.
+
+\subsubsection{Capacity và ngân sách được kiểm soát đến đâu?}
+Ở cả hai control dual, text pathway có 38.132.224 tham số frozen; FC của TES có 1.838.592 tham số học được. Stage 2 có 604.352 tham số học được ở cả random và pretrained; visual-only có 341.696. Stage 1 dùng cùng 50 bước cập nhật, stage 2 cùng 100 bước. Các kiểm tra tự động xác nhận equality của parameter counts giữa hai control dual.
+
+Thời gian thực tế được ghi trong CSV. Cùng số bước và kiến trúc tạo đối chứng compute gần nhau, nhưng wall time vẫn có nhiễu hệ thống; báo cáo không coi thời gian bằng nhau tuyệt đối. Stage-1 loss giảm ở mọi lượt, nhưng điều đó chỉ cho thấy optimizer đang tối ưu objective, không chứng minh pseudo-text features tốt cho discovery hoặc mô hình đã hội tụ đầy đủ.
+
+\subsubsection{Kết luận về H2}
+\textbf{Pilot không cung cấp bằng chứng ủng hộ lợi thế của pretrained text pathway so với random control trong cấu hình đã chạy.} Kết quả được giữ nguyên như một quan sát âm. Nó không bác bỏ hiệu quả GET công bố, vì backbone, dữ liệu, schedule và phần được fine-tune đã thay đổi đáng kể.
+
+Có ít nhất ba khả năng chưa phân biệt được: (i) prior text không phù hợp với learner và budget nhỏ hiện tại; (ii) stage 1 hoặc stage 2 chưa được tối ưu đủ; (iii) frozen visual features và teacher lớp cũ tạo điều kiện để lợi ích tập trung vào Old. Đây là các giải thích cần kiểm chứng tiếp, không phải kết luận rút ra trực tiếp từ bảng số.
+
+Do đó, quyết định nghiên cứu là giữ H2 ở trạng thái \emph{chưa được xác nhận}, không thay đổi hyperparameter theo kết quả hiện tại để tìm một bảng thuận lợi. Giá trị của pilot nằm ở một harness có thể chạy, đối chứng cùng kiến trúc và khả năng phát hiện variance lớn trước khi đầu tư full training.

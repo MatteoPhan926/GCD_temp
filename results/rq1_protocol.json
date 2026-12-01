@@ -1,0 +1,29 @@
+{
+  "dataset": "sklearn.load_digits",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "rho": [
+    1,
+    5,
+    10,
+    20
+  ],
+  "unlabelled_n": 400,
+  "labelled_per_old": 20,
+  "old_classes": 5,
+  "pca": 16,
+  "n_init": 5,
+  "max_iterations": 30,
+  "metrics": "one Hungarian map over all U, then subgroup slicing",
+  "note": "hard_uniform is exact capacitated clustering, not UNO soft Sinkhorn"
+}

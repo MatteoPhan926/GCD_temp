@@ -1,0 +1,148 @@
+\section{Role 3: GET -- Khai thác đường văn bản của CLIP cho GCD}
+\label{sec:get}
+\subsection{CLIP cung cấp điều gì khi lớp mới chưa có tên?}
+CLIP học từ các cặp ảnh--văn bản bằng cách đưa hai modality vào không gian có thể so sánh qua similarity \cite{radford2021clip}. Với class name đã biết, ta có thể tạo prompt và đối chiếu image embedding với các text embeddings. Trong GCD, tên các lớp mới không nằm trong supervision downstream, nên không thể mặc định xây dựng prompt đúng cho toàn bộ taxonomy.
+
+GET \cite{wang2025get} giải quyết bằng Text Embedding Synthesizer (TES): biến visual embedding thành các vector đầu vào liên tục cho text encoder. Đầu ra được gọi là pseudo-text embedding, dù không tương ứng với câu chữ mà con người đọc được. Đây là một đường biến đổi có prior tiền huấn luyện; không phải bước sinh caption rồi dùng caption làm nhãn.
+
+Một lớp ``novel trong GCD chỉ mới đối với tập nhãn downstream; điều này không bảo đảm CLIP chưa từng gặp khái niệm hoặc tên lớp liên quan trong pretraining.
+
+Khái niệm \emph{semantic knowledge} nên được hiểu cụ thể: trọng số CLIP đã hấp thụ các quan hệ từ dữ liệu ảnh--văn bản trong pretraining. Pseudo-text không cung cấp một quan sát độc lập về ảnh. Với trọng số cố định, $\hat z^t=T(z^v)$ là hàm xác định của $z^v$; theo bất đẳng thức xử lý dữ liệu,
+\[
+I(Y;\hat Z^t)\leq I(Y;Z^v).
+\]
+Điều này không phủ định lợi ích downstream: biến đổi có thể làm thông tin sẵn có dễ khai thác hơn bởi classifier hữu hạn hoặc tạo gradient huấn luyện hữu ích. Nó chỉ ngăn cách diễn giải rằng một hàm của ảnh tự sinh thêm bằng chứng quan sát độc lập.
+
+\subsection{Giai đoạn 1: Text Embedding Synthesizer}
+\subsubsection{Từ vector ảnh sang chuỗi pseudo tokens}
+Cho $z_i^v=E_I(x_i)\in\R^{d_v}$. Một affine mapping sinh $m$ token vectors, mỗi token có $d_t$ chiều:
+\[
+Q_i=\operatorname{reshape}(Wz_i^v+b,m,d_t),\qquad
+W\in\R^{md_t\times d_v}.
+\]
+Chuỗi được bổ sung start/end token, positional embeddings và attention mask phù hợp trước khi vào transformer của $E_T$. Gọi
+\[
+\hat z_i^t=E_T([\mathrm{SOT},Q_i,\mathrm{EOT}]).
+\]
+Ký hiệu $E_T(q_i)$ ở mức khái quát là ngắn gọn nhưng dễ che mất việc đây là một chuỗi token embedding, không phải một token ID hay văn bản tự nhiên. Mã chính thức dùng bảy pseudo tokens; số token cũng ảnh hưởng capacity và compute.
+
+FC không bắt buộc có activation ngay sau nó vì toàn bộ ánh xạ qua transformer vẫn phi tuyến. Mục tiêu của FC là chuyển hệ tọa độ và kích thước sang miền đầu vào text encoder. Một activation bổ sung là lựa chọn kiến trúc cần kiểm chứng, không phải điều kiện toán học để module học được.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,node distance=8mm,every node/.style={font=\small},b/.style={draw=ink,rounded corners,align=center,text width=2.55cm,minimum height=1cm}]
+\node[b] (i) {Ảnh $x$\\$E_I$ frozen};
+\node[b,right=of i] (fc) {FC học được\\$m$ pseudo tokens};
+\node[b,right=of fc] (t) {$E_T$ frozen\\Pseudo-text $\hat z^t$};
+\node[b,below=12mm of fc] (a) {Alignment\\Mọi ảnh};
+\node[b,below=12mm of t] (d) {Distillation\\Chỉ lớp đã có nhãn};
+\draw[->](i)--(fc);\draw[->](fc)--(t);\draw[->](i.south)|-(a.west);\draw[->](t.south west)--(a.north east);\draw[->](t)--(d);
+\end{tikzpicture}
+\caption{TES: đóng băng trọng số encoder vẫn cho phép gradient truyền qua text encoder để cập nhật FC.}
+\end{figure}
+
+\subsubsection{Alignment trên mọi mẫu}
+Dùng embedding chuẩn hóa, similarity $s_{ij}=(z_i^v)^\top\hat z_j^t/\tau_a$. Objective đối xứng là
+\[
+\mathcal L_{align}=-\frac1B\sum_i\left[
+\log\frac{e^{s_{ii}}}{\sum_j e^{s_{ij}}}+
+\log\frac{e^{s_{ii}}}{\sum_j e^{s_{ji}}}\right].
+\]
+Hướng thứ nhất nhận diện text embedding phù hợp cho ảnh; hướng thứ hai nhận diện ảnh phù hợp cho text embedding. Labeled và unlabeled samples cùng tham gia, giúp FC không chỉ học một ánh xạ về các old-class prompts.
+
+\subsubsection{Distillation từ tên lớp đã biết}
+Với $c\in\mathcal C_o$, tạo prototype văn bản chuẩn hóa
+\[
+t_c=\operatorname{normalize}\!\left(E_T(\text{``a photo of a \{CLASS\}''})\right).
+\]
+Một cách viết minh bạch cho hai thành phần distillation là
+\begin{align}
+p^{text}_{ic}&=\frac{\exp(\hat z_i^{t\top}t_c/\tau_d)}{\sum_{r\in\mathcal C_o}\exp(\hat z_i^{t\top}t_r/\tau_d)},\\
+\mathcal L_{distill}&=\frac1{|B_L|}\sum_{i\in B_L}
+\left[-\log p^{text}_{i,y_i}+\norm{\hat z_i^t-t_{y_i}}_2^2\right].
+\end{align}
+Cross-entropy yêu cầu prototype đúng thắng các prototype khác; squared distance kéo vector về đúng vị trí teacher. Hai điều kiện không tương đương: một vector có thể xếp hạng đúng nhưng vẫn xa teacher về geometry.
+
+Báo cáo dùng dạng CE với denominator gồm cả positive. Biểu thức in trong paper có ký hiệu loại positive ở Eq.~(7), trong khi mã huấn luyện chính thức gọi \texttt{CrossEntropyLoss}. Đây là chỗ cần đối chiếu paper và implementation thay vì sao chép máy móc. Khi tái lập, temperature, chuẩn hóa và reduction của distance loss phải được giữ nhất quán \cite{getcode}.
+
+Tổng objective là $\mathcal L_{TES}=\mathcal L_{align}+\mathcal L_{distill}$, áp dụng với hai view. Cả image encoder và text encoder được frozen ở giai đoạn này; FC nhận gradient xuyên qua text transformer. Dùng \texttt{no\_grad} quanh toàn bộ đường text khi đang học FC sẽ vô tình cắt mất gradient cần thiết.
+
+\subsection{Giai đoạn 2: học GCD với hai nhánh}
+\subsubsection{Phân biệt feature, projection và classifier}
+TES đã học cung cấp pseudo-text features. Nhánh thị giác và nhánh pseudo-text được huấn luyện bằng mục tiêu GCD tham số kiểu SimGCD \cite{weng2023simgcd}. Với mỗi modality $a\in\{v,t\}$, có representation $z_i^a$, contrastive projection $h_i^a$ và logits trên $K$ prototypes:
+\[
+p_{ik}^a=\softmax_k\left(\bar z_i^{a\top}\bar w_k/\tau_s\right).
+\]
+Mã GET dùng cùng head cho hai branch; text feature đi qua một FC để tương thích chiều. Với ViT-B/16, visual branch giai đoạn hai bỏ image projection để dùng feature 768 chiều, trong khi pseudo-text feature 512 chiều được map lên 768. Không nên gộp mọi representation thành một vector ký hiệu duy nhất rồi bỏ qua các ánh xạ này.
+
+TES được giữ frozen ở giai đoạn hai. Backbone thị giác được fine-tune theo cấu hình của công trình, cùng với các thành phần học được của head và text adapter. Vì vậy chi phí train và chi phí inference cần báo cáo riêng.
+
+\subsubsection{Loss của mỗi branch}
+Mỗi branch có hai nhóm objective:
+\begin{align}
+\mathcal L_{rep}^a&=(1-\lambda)\mathcal L_{ucon}^a+\lambda\mathcal L_{scon}^a,\\
+\mathcal L_{cls}^a&=(1-\lambda)\mathcal L_{ucls}^a+\lambda\mathcal L_{scls}^a,\\
+\mathcal L_{db}^a&=\mathcal L_{rep}^a+\mathcal L_{cls}^a.
+\end{align}
+$\mathcal L_{scls}$ dùng ground truth của labeled samples. $\mathcal L_{ucls}$ dùng self-distillation giữa hai view trên mọi ảnh, với teacher distribution được sharpen bằng temperature nhỏ hơn rồi stop-gradient. Không có việc chia cố định ``ảnh labeled cho visual branch, ảnh unlabeled cho text branch'': cả hai branch đều nhận cả hai loại dữ liệu.
+
+\subsection{CICO: đồng thuận về quan hệ với anchor}
+Gọi $\mathcal A_B$ là tập lớp cũ thực sự xuất hiện trong labeled subset của batch. Với mỗi $c\in\mathcal A_B$, tạo prototype ở hai không gian:
+\[
+a_c^v=\operatorname{normalize}\left(\frac1{|B_{L,c}|}\sum_{i\in B_{L,c}}z_i^v\right),\quad
+ a_c^t=\operatorname{normalize}\left(\frac1{|B_{L,c}|}\sum_{i\in B_{L,c}}z_i^{tl}\right).
+\]
+$z^{tl}$ là pseudo-text feature sau learnable adapter. Từ đó,
+\[
+r_{ic}^v=\softmax_c((\bar z_i^v)^\top a_c^v/\tau_c),\qquad
+r_{ic}^t=\softmax_c((\bar z_i^{tl})^\top a_c^t/\tau_c).
+\]
+CICO làm hai phân phối quan hệ nhất quán:
+\[
+\mathcal L_{CICO}=\frac1{2B}\sum_i
+\left[\KL(r_i^t\|r_i^v)+\KL(r_i^v\|r_i^t)\right].
+\]
+Trong mã chính thức, anchors được detach, và mỗi hướng distillation sử dụng distribution của nhánh kia làm target detach. Biểu thức symmetric KL mô tả giá trị objective; lựa chọn stop-gradient còn quyết định gradient thực tế \cite{getcode}.
+
+Ví dụ, một ảnh lớp mới có thể gần các old anchors ``chim nước'' hơn ``chim săn mồi''. CICO không bắt ảnh đó trở thành một old class: vector quan hệ chỉ là tín hiệu phối hợp, còn classifier vẫn có $K$ outputs. Hai modality có thể khác nhau về hệ tọa độ nhưng mô tả quan hệ tương đối giống nhau.
+
+Khi batch không có labeled sample, CICO không có anchor và cần cơ chế xử lý. Nếu chỉ có một old class trong batch, softmax quan hệ có duy nhất một phần tử bằng 1 và CICO mất sức phân biệt. Thành phần batch vì vậy là một phần của cơ chế học, không chỉ là vấn đề hiệu năng tính toán.
+
+\subsection{Objective đầy đủ và vai trò entropy}
+Gọi $\bar p_{mm}$ là trung bình phân phối dự đoán của các modality và views trong batch. Loss tổng quát của giai đoạn hai là
+\begin{equation}
+\mathcal L_{Dual}=\mathcal L_{db}^v+\mathcal L_{db}^t
+-\epsilon H(\bar p_{mm})+\lambda_c\mathcal L_{CICO}.
+\label{eq:getfull}
+\end{equation}
+Dấu trừ trước entropy quan trọng: tối thiểu hóa loss tương đương tăng entropy của phân phối trung bình, giúp tránh mọi ảnh rơi vào cùng prototype. Nó không tương đương tăng entropy trên từng ảnh, vốn có thể làm dự đoán thiếu tự tin.
+
+Cũng không thể suy ra hai branch phải đồng thuận chỉ từ mean entropy cao. Xét hai branch có phân phối $(1,0)$ và $(0,1)$: trung bình là $(.5,.5)$ có entropy cực đại nhưng chúng bất đồng hoàn toàn. Do đó, CICO đảm nhiệm một chức năng khác với entropy regularization.
+
+\subsection{Suy luận và ý nghĩa chi phí}
+GET sử dụng visual branch ở checkpoint cuối để inference trong đánh giá chính. Nhánh pseudo-text đóng vai trò hỗ trợ lúc huấn luyện. Vì vậy, ``thêm text encoder'' không có nghĩa mỗi prediction triển khai đều phải chạy text encoder. Ngược lại, không nên bỏ chi phí TES và dual-branch training khi so sánh tổng compute với baseline.
+
+Một nghiên cứu về capacity phải báo cáo ít nhất ba con số: tổng tham số có mặt trong training, tham số thực sự nhận gradient và FLOPs hoặc thời gian train. Một text transformer frozen vẫn tiêu tốn forward compute và, khi FC đầu vào đang học, chi phí lan truyền gradient về input.
+
+\subsection{Kết quả công bố và cách đọc ablation}
+\paperresult\ Các số dưới lấy từ Bảng 1 và 3 của GET \cite{wang2025get}.
+\begin{table}[htbp]\centering\small
+\begin{tabular}{llrrr}\toprule
+Dataset & Phương pháp & All & Old & New\\\midrule
+CUB & SimGCD-CLIP &71.7&76.5&69.4\\
+& GET &77.0&78.1&76.4\\\midrule
+Stanford Cars & SimGCD-CLIP &70.0&83.4&63.5\\
+& TES + dual branch, không CICO &76.2&85.3&71.7\\
+& GET đầy đủ &78.5&86.8&74.5\\\midrule
+FGVC-Aircraft & SimGCD-CLIP &54.3&58.4&52.2\\
+& GET &58.9&59.6&58.5\\\bottomrule
+\end{tabular}
+\caption{ACC (\%) công bố trong GET. Baseline cùng dùng CLIP để tránh gộp lợi ích đổi backbone vào lợi ích của phương pháp.}
+\end{table}
+Trên Cars, New tăng $74.5-63.5=11.0$ \emph{điểm phần trăm}, không phải 11\% tương đối. So hàng không CICO và hàng đầy đủ cho mức tăng New là 2.8 điểm. So baseline với đầy đủ đo tác động của cả gói thay đổi, không cô lập riêng CICO hay semantic prior.
+
+Một chi tiết đáng chú ý trong Bảng 3 của paper: trên CIFAR-100, thêm TES và dual branch nhưng chưa có CICO đưa All từ 81.1 xuống 81.0 và New từ 73.3 xuống 72.3. Điều này phản bác cách kể đơn giản rằng cứ thêm pseudo-text branch là mọi metric đều tăng.
+
+\subsection{Hai cách diễn giải cần thực nghiệm phân biệt}
+\textbf{Semantic-prior hypothesis:} trọng số text encoder tiền huấn luyện cung cấp cấu trúc hữu ích ngoài tác động của kiến trúc và objective bổ sung. \textbf{Extra-branch hypothesis:} phần đáng kể lợi ích có thể xuất phát từ nonlinear pathway, capacity, regularization hoặc tối ưu đa nhánh.
+
+Hai giả thuyết không nhất thiết loại trừ nhau. So GET với bỏ hẳn branch thay đổi quá nhiều yếu tố cùng lúc. Đối chứng transformer ngẫu nhiên cùng kiến trúc, frozen status và budget giúp tiến gần hơn câu hỏi về trọng số tiền huấn luyện. Tuy nhiên, thắng đối chứng ngẫu nhiên vẫn chưa chứng minh toàn bộ chênh lệch là ``semantics'': scale, conditioning và geometry do pretraining cũng thay đổi. RQ2 được thiết kế và diễn giải theo giới hạn này.

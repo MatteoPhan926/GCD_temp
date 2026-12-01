@@ -1,0 +1,107 @@
+\section{Role 1: Generalized Category Discovery}
+\label{sec:gcd}
+\subsection{Đóng góp của thiết lập GCD}
+Vaze và cộng sự \cite{vaze2022gcd} đặt ra một tình huống khó hơn NCD: biết một ảnh chưa có nhãn không giúp suy ra ảnh đó thuộc lớp mới. Cùng một không gian quyết định phải chứa cả $\mathcal C_o$ và $\mathcal C_n$. Nếu mô hình chỉ ưu tiên giữ lớp cũ, lớp mới dễ bị hấp thụ vào những category đã biết. Nếu chỉ clustering độc lập phần không nhãn, mô hình bỏ phí supervision có sẵn và có thể chia lại các lớp cũ một cách không nhất quán.
+
+Công trình đưa ra một baseline theo hai giai đoạn: học representation bằng contrastive learning, rồi gán cluster bằng semi-supervised $k$-means. Kiến trúc đơn giản giúp phân tích riêng chất lượng feature và ảnh hưởng của supervision lên bước assignment.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=9mm,>=Latex,every node/.style={font=\small},box/.style={draw=ink,rounded corners,align=center,text width=3.2cm,minimum height=1cm}]
+\node[box] (l) {$\mathcal D_L$\\Ảnh + nhãn lớp cũ};
+\node[box,below=of l] (u) {$\mathcal D_U$\\Ảnh cũ + mới, không nhãn};
+\node[box,right=13mm of $(l)!0.5!(u)$] (f) {DINO ViT\\Contrastive fine-tuning};
+\node[box,right=13mm of f] (k) {Semi-supervised\\$k$-means};
+\draw[->] (l.east)--(f.west);\draw[->] (u.east)--(f.west);\draw[->] (f)--node[above]{feature}(k);
+\draw[->] (l.north) to[out=65,in=100] node[above]{ràng buộc nhãn} (k.north);
+\end{tikzpicture}
+\caption{Sơ đồ do nhóm xây dựng. Nhãn tác động ở cả representation learning và assignment.}
+\end{figure}
+
+\subsection{Representation learning: nhãn định hình hình học}
+\subsubsection{Backbone và projection head}
+Backbone gốc là ViT-B/16 khởi tạo từ DINO tự giám sát. Fine-tuning tập trung vào transformer block cuối. Với $f_\theta(x)$ là backbone feature, projection head $g_\phi$ cho
+\[
+z_i=\frac{g_\phi(f_\theta(v_i))}{\norm{g_\phi(f_\theta(v_i))}_2}.
+\]
+Loss contrastive được tính trên projection; clustering sử dụng backbone representation. Không nên mặc định hai vector này là cùng một đối tượng: projection head có thể hấp thụ những biến đổi hữu ích cho objective mà không phải không gian tốt nhất cho clustering downstream.
+
+\subsubsection{Self-supervised contrastive loss}
+Mỗi ảnh tạo hai view. Gọi $\mathcal I$ là chỉ số của toàn bộ view trong batch và $i^+$ là view còn lại của cùng ảnh. Dùng quy ước loss được \emph{tối thiểu hóa},
+\begin{equation}
+\ell_i^u=-\log\frac{\exp(z_i^\top z_{i^+}/\tau)}{\sum_{a\in\mathcal I\setminus\{i\}}\exp(z_i^\top z_a/\tau)}.
+\end{equation}
+Mẫu positive nằm trong mẫu số; chỉ loại bỏ chính anchor. Nếu loại nhầm positive khỏi denominator, biểu thức không còn là cross-entropy thông thường. Augmentation tạo ràng buộc bất biến: thay đổi crop, màu hoặc nhiễu hợp lý không nên làm mất identity của ảnh.
+
+Tuy nhiên, hai ảnh khác nhau cùng thuộc một category có thể bị xem là negative. Đây là \emph{false negative} ở mức semantic. Thành phần self-supervised giữ sự phân biệt instance, nhưng không tự bảo đảm một cụm duy nhất cho mỗi lớp.
+
+\subsubsection{Supervised contrastive loss}
+Với $P(i)$ là các view có nhãn trùng $y_i$ và khác chính anchor,
+\[
+\ell_i^s=-\frac1{|P(i)|}\sum_{p\in P(i)}
+\log\frac{\exp(z_i^\top z_p/\tau_s)}{\sum_{a\in\mathcal I_L\setminus\{i\}}\exp(z_i^\top z_a/\tau_s)}.
+\]
+Thành phần này gom các instance đã biết là cùng lớp. Hai loss được phối hợp, chẳng hạn theo dạng trung bình batch đã chuẩn hóa:
+\[
+\mathcal L_{rep}=(1-\lambda)\frac1{|\mathcal I|}\sum_{i\in\mathcal I}\ell_i^u
++\lambda\frac1{|\mathcal I_L|}\sum_{i\in\mathcal I_L}\ell_i^s.
+\]
+Đây là cách ký hiệu thống nhất của báo cáo; khi tái lập cần giữ đúng phép tổng/trung bình và trọng số của implementation. Một $\lambda$ giống nhau về số học có thể mang tác động khác nếu quy tắc reduction thay đổi.
+
+Nhãn không huấn luyện trực tiếp một classifier chỉ có $K_o$ đầu ra. Chúng điều chỉnh hình học feature space trong khi mọi ảnh, kể cả ảnh mới, vẫn tham gia học biểu diễn. Cách này giảm một nguồn thiên lệch closed-set; nó không chứng minh mô hình hết thiên lệch về taxonomy, background hay phân phối tiền huấn luyện.
+
+\subsection{Semi-supervised \texorpdfstring{$k$}{k}-means}
+\subsubsection{Bài toán tối ưu có ràng buộc}
+Giữ cố định representation $h_i=f_\theta(x_i)$. Một dạng mục tiêu tương đương về ý tưởng là
+\begin{align}
+\min_{\mu,c}\quad &\sum_{i\in L}\norm{h_i-\mu_{y_i}}_2^2+
+\sum_{i\in U}\norm{h_i-\mu_{c_i}}_2^2,\\
+&c_i\in\{1,\ldots,K\},\quad i\in U.
+\end{align}
+Các chỉ số centroid dành cho lớp cũ đã được liên kết với nhãn của $\mathcal D_L$. Không có constraint yêu cầu mọi cluster bằng nhau về kích thước. Vì vậy không được quy đồng GCD gốc với balanced optimal transport của UNO.
+
+Centroid lớp cũ được khởi tạo từ trung bình feature có nhãn. Các centroid mới được chọn từ ảnh không nhãn bằng ý tưởng $k$-means++, xét khoảng cách tới các tâm đã có. Sau đó:
+\begin{enumerate}
+\item Với $i\in U$, gán $c_i=\arg\min_k\norm{h_i-\mu_k}^2$.
+\item Với $i\in L$, giữ assignment theo ground truth; không chạy lại argmin cho các mẫu này.
+\item Cập nhật mỗi $\mu_k$ bằng trung bình của mọi mẫu được gán vào $k$, gồm cả labeled và unlabeled.
+\item Dừng khi assignment ổn định hoặc đạt số vòng tối đa; xử lý cluster rỗng phải nhất quán giữa các lần chạy.
+\end{enumerate}
+
+\subsubsection{Nhãn là điểm neo, không đóng băng centroid}
+Một nhầm lẫn dễ gặp là cho rằng centroid lớp cũ cố định bằng trung bình tập labeled. Thực tế, assignment của labeled sample bị khóa, còn centroid vẫn có thể dịch chuyển do unlabeled samples. Nếu 10 ảnh có nhãn đúng nhưng 100 ảnh khác lớp bị gán vào cùng tâm, điểm neo không tự động ngăn tâm bị kéo lệch. Điều này giải thích vì sao chất lượng khởi tạo và feature geometry vẫn rất quan trọng.
+
+Các lớp mới được định nghĩa thông qua cấu trúc dữ liệu, không qua tên. Nhãn cluster có tính hoán vị; nhãn ground truth của lớp mới chỉ được sử dụng ở khâu đánh giá.
+
+\subsection{Ước lượng số category: một bước riêng}
+Phương pháp ước lượng $K$ trong GCD chạy \textbf{$k$-means không ràng buộc nhãn} trên toàn bộ feature rồi tính clustering accuracy trên tập có nhãn. Với mỗi $K$,
+\[
+F(K)=\operatorname{ACC}_{L}\bigl(\operatorname{kmeans}(\mathcal D_L\cup\mathcal D_U,K)\bigr).
+\]
+Hungarian matching được thực hiện giữa cluster và nhãn để tính điểm. Sau đó tối ưu mục tiêu hộp đen này bằng tìm kiếm kiểu Brent. Khi số cluster và số lớp để so khớp không bằng nhau, cần tính đúng các phần không được ghép.
+
+\begin{takeaway}
+Nếu dùng assignment labeled đã bị khóa đúng nhãn để đánh giá $K$, ACC trên labeled trở thành gần như hiển nhiên và không còn tín hiệu chọn số lớp. Vì vậy bước ước lượng $K$ không thể bị thay bằng bước semi-supervised clustering ở trên.
+\end{takeaway}
+
+Trực giác ``$F(K)$ tốt nhất gần số lớp thật'' là một heuristic. Không có bảo đảm tổng quát rằng nó đơn đỉnh, không nhiễu hoặc cực đại tại đúng $K$. Các old classes chỉ phản ánh một phần cấu trúc taxonomy. Nếu lớp mới có độ hạt khác hoặc rất ít mẫu, lựa chọn $K$ có thể thiên về cấu trúc của lớp cũ.
+
+\subsection{Bằng chứng công bố và giới hạn so sánh}
+\paperresult\ Bảng dưới trích một phần Bảng 2--3 của bản CVPR 2022 \cite{vaze2022gcd}, cùng backbone DINO ViT-B/16 trong nghiên cứu đó.
+\begin{table}[htbp]\centering\small
+\begin{tabular}{llrrr}\toprule
+Dataset & Phương pháp & All & Old & New\\\midrule
+CIFAR-10 & $k$-means &83.6&85.7&82.5\\
+& UNO+ &68.6&98.3&53.8\\
+& GCD &91.5&97.9&88.2\\\midrule
+Stanford Cars & $k$-means &12.8&10.6&13.8\\
+& UNO+ &35.5&70.5&18.6\\
+& GCD &39.0&57.6&29.9\\\bottomrule
+\end{tabular}
+\caption{ACC (\%) theo nguồn GCD 2022. UNO+ là bản thích nghi cho GCD, không phải UNO gốc.}
+\end{table}
+Bảng cho thấy nhận diện tốt Old không đủ để giải toàn bài toán: UNO+ đạt Old rất cao trên CIFAR-10 nhưng New thấp hơn GCD đáng kể. Đồng thời, hiệu năng Cars còn thấp, cho thấy clustering fine-grained khó hơn nhiều so với phân biệt các lớp tổng quát.
+
+\subsection{Phân tích failure mode}
+Có ba giới hạn tách biệt. Thứ nhất, metric Euclid đo sự gần nhau của feature, không biết tiêu chí semantic mà người dùng mong muốn. Hai ảnh có cùng background có thể gần hơn hai ảnh cùng category. Thứ hai, mục tiêu bình phương khoảng cách dễ ưu tiên giải thích các vùng đông; dù không ép uniform, $k$-means vẫn nhạy với cluster lệch kích thước, phương sai hoặc không lồi. Thứ ba, phép tìm $K$ chỉ hữu ích khi labeled taxonomy cung cấp tín hiệu đại diện.
+
+Kết luận của Role 1 là GCD giải quyết tốt sự phối hợp giữa supervision và discovery bằng một baseline minh bạch. Điểm còn mở nằm ở biểu diễn, prior và protocol, tạo cơ sở cho hai giả thuyết ở phần thực nghiệm.

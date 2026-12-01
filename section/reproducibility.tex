@@ -1,0 +1,33 @@
+\section{Tái lập và kiểm tra dữ liệu}
+\subsection{Biên dịch và chỉnh thông tin nhóm}
+Upload gói Overleaf, chọn \texttt{main.tex} và compiler \textbf{XeLaTeX}. Gói chứa đầy đủ preamble, các section, bảng và hình nên không cần chạy Python để biên dịch. Sửa \texttt{section/memlist.tex} bằng tên/MSSV chính thức; bản hiện tại chỉ phân công ba role. Logo là tùy chọn tại \texttt{picture/hcmut.png}.
+
+\subsection{Chạy lại thí nghiệm}
+Dùng Python 3.12, tạo môi trường riêng và cài \texttt{requirements.txt}. Từ thư mục gốc:
+\begin{verbatim}
+python experiments/rq1.py
+python experiments/prepare_clip.py
+python experiments/rq2.py
+python experiments/summarize.py
+python experiments/check_results.py
+\end{verbatim}
+RQ1 dùng NumPy/SciPy/scikit-learn. RQ2 dùng PyTorch CPU và OpenCLIP; lần chuẩn bị đầu cần Internet để tải CIFAR-10 và CLIP weights. Gói thực nghiệm kèm feature cache nhỏ; không đóng gói lại ảnh nguồn và trọng số pretrained lớn. Các phiên bản thư viện và hash snapshot được lưu để kiểm tra tính tương thích.
+
+\subsection{Bằng chứng được bàn giao}
+\begin{tabularx}{\textwidth}{@{}lY@{}}\toprule
+Nhóm tệp trong \texttt{results/} & Nội dung\\\midrule
+\texttt{rq1\_protocol.json} & Seeds, PCA, số mẫu và clustering budget\\
+\texttt{rq1\_splits.json} & Chỉ số mẫu, class order, histogram\\
+\texttt{rq1\_runs.csv} & Metric từng seed, mức imbalance và đối chứng\\
+\texttt{rq1\_predictions.json} & Ground truth đánh giá và cluster predictions\\
+\texttt{rq2\_data\_protocol.json} & Split 250 ảnh, lớp cũ, hai views\\
+\texttt{rq2\_protocol.json} & Loss weights, epochs, checkpoint rule\\
+\texttt{rq2\_runs.csv} & Metric, thời gian, parameter counts\\
+\texttt{rq2\_predictions\_*.npy} & Predictions trên 200 unlabeled samples\\
+\texttt{sources\_manifest.json} & URL và SHA-256 nguồn đã đối chiếu\\
+\texttt{environment\_versions.json} & Phiên bản Python và dependencies\\\bottomrule
+\end{tabularx}
+
+\subsection{Các kiểm tra và giới hạn tái lập}
+Bộ kiểm tra xác nhận labeled/unlabeled không giao nhau; số ảnh và tỷ lệ old/new đúng protocol; metric bất biến với hoán vị cluster IDs; All bằng trung bình có trọng số của Old/New; marginal mềm của Sinkhorn đúng; quota cứng và prediction arrays khớp CSV. Hai control dual của RQ2 có cùng parameter counts.
+

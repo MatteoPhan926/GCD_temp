@@ -1,0 +1,46 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.35cm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{NotoSerif}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\setsansfont{NotoSans}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\setmonofont{DejaVuSansMono.ttf}[Path=fonts/,BoldFont=DejaVuSansMono-Bold.ttf,Scale=.82]
+\usepackage{amsmath,amssymb,mathtools,graphicx,float,booktabs,tabularx,longtable,array,multirow}
+\usepackage{xcolor,tikz,enumitem,caption,fancyhdr,titlesec,setspace,needspace}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\definecolor{ink}{HTML}{17334C}
+\definecolor{soft}{HTML}{F0F4F7}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\usepackage{bookmark}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\setstretch{1.10}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=1.5em}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{ink}}{\thesubsection}{.65em}{}
+\titleformat{\subsubsection}{\normalsize\sffamily\bfseries}{\thesubsubsection}{.65em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily GCD -- UNO -- GET}
+\fancyhead[R]{\small\sffamily Tổng quan và thực nghiệm}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\captionsetup{font=small,labelfont=bf}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\sg}{\operatorname{sg}}
+\newcommand{\CE}{\operatorname{CE}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\softmax}{\operatorname{softmax}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\paperresult}{\textbf{Kết quả công bố trong paper; không phải kết quả chạy lại của nhóm.}}
+\newcommand{\pilot}{\textbf{Kết quả pilot do nhóm thực hiện; không phải tái lập đầy đủ paper.}}
+\newenvironment{takeaway}{\begin{quote}\small\bfseries}{\end{quote}}
+
+\setcounter{tocdepth}{2}
+
+\hypersetup{pdftitle={GCD - UNO - GET: Tong quan va thuc nghiem},pdfsubject={Category discovery va hai gia thuyet nghien cuu},pdflang={vi-VN}}

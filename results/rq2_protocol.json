@@ -1,0 +1,26 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "s1_epochs": 10,
+  "s2_epochs": 100,
+  "methods": [
+    "visual_only",
+    "random_text",
+    "pretrained_text"
+  ],
+  "text_arch": "12-layer width512 heads8, 7 pseudo-tokens + SOT/EOT",
+  "s1_lr": 0.05,
+  "s1_batch_images": 50,
+  "s2_lr": 0.05,
+  "s2_batch_images": 250,
+  "label_weight": 0.35,
+  "entropy_weight": 1.0,
+  "cico_weight": 0.2,
+  "checkpoint": "last epoch fixed in advance",
+  "status": "CPU frozen-visual-adapter pilot, NOT official GET",
+  "fixed_old_text_teacher_in_all_dual_controls": true,
+  "data_split_shared_across_seeds": true
+}

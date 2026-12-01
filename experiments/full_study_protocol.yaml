@@ -1,0 +1,39 @@
+# Proposed follow-up, NOT run by this bundle. Do not present as completed results.
+status: PROPOSED_NOT_EXECUTED
+baseline_sources:
+  gcd: https://github.com/sgvaze/generalized-category-discovery
+  uno: https://github.com/DonkeyShot21/UNO
+  get: https://github.com/enguangW/GET
+  simgcd: https://github.com/CVMI-Lab/SimGCD
+common:
+  datasets: [StanfordCars, CUB]
+  split: official_GCD_split
+  class_count: fixed_true_K_for_primary_ablation
+  optimization_seeds: [0, 1, 2, 3, 4]
+  data_seeds: [0, 1, 2]
+  checkpoint_selection: last_epoch_or_old_only_validation_rule_locked_before_run
+  evaluation: single_global_Hungarian_then_Old_New
+  metrics: [All, Old, New, Macro, PerClass, Head, Mid, Tail]
+  report: [mean, standard_deviation, paired_differences, total_parameters, trainable_parameters, FLOPs, wall_time, peak_memory]
+rq1:
+  target_imbalance_ratios: [1, 5, 10, 20, 100]
+  total_training_images: held_constant_within_feasible_data_budget
+  old_new_mix: held_constant
+  class_rank_scenarios: [random_rank, old_frequent, new_frequent]
+  keep_labelled_pool_constant: true
+  evaluation_sets: [unlabelled_transductive, held_out_balanced, held_out_matched_prior]
+  controls: [original_prior, disabled_balance, estimated_prior, oracle_prior_diagnostic_only]
+rq2:
+  backbone: CLIP_ViT_B16_same_pretrained_image_encoder_all_arms
+  controls:
+    - visual_only
+    - pretrained_text_frozen
+    - random_text_frozen_same_architecture
+    - random_text_trainable_separate_budget_control
+    - nonlanguage_MLP_matched_trainable_params_and_measured_compute
+    - pretrained_text_structure_disrupted
+  CICO: [enabled, disabled]
+  keep_old_text_teacher_constant_for_primary_weight_ablation: true
+  novel_class_names_prohibited: true
+  hyperparameter_search: equal_budget_on_independent_validation_not_test
+  interpretation: pretrained_vs_random_is_not_pure_semantics_isolation
