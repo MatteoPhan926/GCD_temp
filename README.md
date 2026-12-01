@@ -59,7 +59,7 @@ latexmk -xelatex main.tex
 cp main.pdf docs/bao-cao.pdf
 ```
 
-Để trích lại đặc trưng từ ảnh CIFAR-10, chạy `python experiments/prepare_clip.py` không kèm tùy chọn, trước khi chạy thí nghiệm thứ hai. Nếu đã tải tệp trọng số của phiên bản quy định, có thể truyền đường dẫn qua `--weights`. Trang web đọc dữ liệu tĩnh, có thể mở `docs/index.html` trực tiếp. GitHub Pages xuất bản từ thư mục `docs/` trên nhánh `main`. [Biên dịch bằng Overleaf](README_OVERLEAF.md)
+Để trích lại đặc trưng từ ảnh CIFAR-10, chạy `python experiments/prepare_clip.py` không kèm tùy chọn, trước khi chạy thí nghiệm thứ hai. Nếu đã tải tệp trọng số của phiên bản quy định, có thể truyền đường dẫn qua `--weights`. Trang web đọc dữ liệu tĩnh, có thể mở `docs/index.html` trực tiếp. Nguồn trang nằm trong thư mục `docs/` của nhánh `main`. GitHub Pages phục vụ bản sao nội dung thư mục này tại gốc nhánh `gh-pages`. [Biên dịch bằng Overleaf](README_OVERLEAF.md)
 
 ## Phạm vi diễn giải
 
